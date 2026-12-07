@@ -12,3 +12,7 @@ The content kit includes a Work with a developer tab with contact, budget, timel
 
 ## v0.4 planning and estimates
 Adds local readiness checklist, research notes, sitemap summary, localization and technical notes, industry-specific feature selection, illustrative INR estimate, custom workflow intake and two hiring scopes. Competitor crawling, actual translation, advanced AI, paid credits, cloud storage and admin dashboard are not implemented. No payment is collected. Prices are placeholders. Online enquiry intake requires a configured private endpoint.
+
+
+## v0.5 — Free-first launch
+All planning tools remain free; no AI API calls, subscriptions, payments, or model credits are provided. New role-based onboarding, expanded scope builder with dependency estimates, custom requirements, editable wireframes, and external-AI handover exports. AI handover generates local Markdown/JSON files; users independently open their selected AI and submit files using their own accounts. Estimates are illustrative; custom work is unpriced. Browser storage is not secure storage for secrets. Review exported data before sharing. Online lead intake still requires a private endpoint; competitor research, translation, advanced audits, authentication, cloud storage and integrations are not automated.
