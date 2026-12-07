@@ -16,3 +16,7 @@ Adds local readiness checklist, research notes, sitemap summary, localization an
 
 ## v0.5 — Free-first launch
 All planning tools remain free; no AI API calls, subscriptions, payments, or model credits are provided. New role-based onboarding, expanded scope builder with dependency estimates, custom requirements, editable wireframes, and external-AI handover exports. AI handover generates local Markdown/JSON files; users independently open their selected AI and submit files using their own accounts. Estimates are illustrative; custom work is unpriced. Browser storage is not secure storage for secrets. Review exported data before sharing. Online lead intake still requires a private endpoint; competitor research, translation, advanced audits, authentication, cloud storage and integrations are not automated.
+
+
+## v0.6 — Showcase and flexible inputs
+Ten original CSS design studies are accessible before project completion. They are illustrative concepts, not AI-generated websites or client portfolio work. Selecting a study saves a preferred style. Open-ended select fields provide an Other text input, saved locally and exported in the AI and scope briefs; custom answers use general heuristic recommendations. Optional support: set SUPPORT_URL in index.html to your own verified HTTPS creator support page. The support link remains hidden until configured. No payment or AI execution occurs in Sitekind. JavaScript syntax checked; full browser testing remains pending.
