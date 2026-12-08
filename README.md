@@ -32,3 +32,7 @@ Run `npm install`, `npm run dev`, `npm run build`, and `npm test`. The new entry
 
 ## Phase 1C — Workspace modules and routing
 The workspace views are separate React modules, with hash-based navigation supporting refresh and browser history. Restored local logo extraction, wireframe editing and exports, optional detailed scope, research notes, readiness, combined AI export and consent-based local enquiry preparation. No automatic lead delivery, live OSINT, media fetching, or real AI content generation. Showcase is intentionally not restored as the previous design studies failed the quality bar. Build and browser tests still require execution; do not merge until verified.
+
+
+## Phase 1D/E — Responsive refinement and regression gates
+Run `npm install`, `npm run build`, `npm test`, `npx playwright install chromium`, then `npm run test:e2e`. Browser tests exercise the production preview in desktop and mobile Chromium profiles, including all nine routes, persistence, scope dependencies, file downloads, consent and keyboard navigation. The review branch is not release-ready until these commands pass. Local storage is sanitized on load, the initial industry is no longer Agriculture, page edits preserve existing drafts, and contrast/focus/navigation have been refined. No live media or OSINT service is connected. The prior showcase remains excluded. No AI charges or paid access.
