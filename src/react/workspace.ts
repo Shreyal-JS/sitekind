@@ -1,0 +1,2 @@
+import type {Dispatch,SetStateAction} from 'react';import type {Project,ProjectData,Page,View,Block} from './types';
+export interface WorkspaceProps {project:Project;d:ProjectData;update:(k:string,v:unknown)=>void;edit:(k:string)=>string;setView:(v:View)=>void;selectedPage:Page;setPage:(p:Page)=>void;changePage:(p:Page)=>void;setProject:Dispatch<SetStateAction<Project>>;setBlocks:(b:Block[])=>void;copy:(s:string)=>Promise<void>;regenerate:()=>void;mobile:boolean;setMobile:Dispatch<SetStateAction<boolean>>}
