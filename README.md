@@ -24,3 +24,7 @@ Ten original CSS design studies are accessible before project completion. They a
 
 ## Phase 1 refactor (review branch)
 Native ES modules separate the existing UI, content/design/scope/handover engines, media link adapter, storage, configuration and catalog. No build dependencies. Serve from repository root with `python -m http.server 8000` and open http://localhost:8000 (do not use file://). Run `npm test` using Node.js 20+. Current UI and heuristic engines are transitional; no React migration, real asset retrieval, AI generation or production backend in this refactor. Existing local storage key is retained. Main remains unchanged pending review.
+
+
+## Phase 1B — React/TypeScript review build
+Run `npm install`, `npm run dev`, `npm run build`, and `npm test`. The new entry is a React application with typed wrappers around the existing JavaScript engines. Original DOM prototype remains in src/app.js for reference. The interface is rewritten, not feature-parity complete: logo extraction, showcase, detailed scope fields and some advanced planning controls are not yet migrated. Media remains search links, not live retrieval; content remains template-based. No model calls or payment integration. Browser/build validation is required before merging. Keep main unchanged.
