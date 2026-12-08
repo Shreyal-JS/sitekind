@@ -20,3 +20,7 @@ All planning tools remain free; no AI API calls, subscriptions, payments, or mod
 
 ## v0.6 — Showcase and flexible inputs
 Ten original CSS design studies are accessible before project completion. They are illustrative concepts, not AI-generated websites or client portfolio work. Selecting a study saves a preferred style. Open-ended select fields provide an Other text input, saved locally and exported in the AI and scope briefs; custom answers use general heuristic recommendations. Optional support: set SUPPORT_URL in index.html to your own verified HTTPS creator support page. The support link remains hidden until configured. No payment or AI execution occurs in Sitekind. JavaScript syntax checked; full browser testing remains pending.
+
+
+## Phase 1 refactor (review branch)
+Native ES modules separate the existing UI, content/design/scope/handover engines, media link adapter, storage, configuration and catalog. No build dependencies. Serve from repository root with `python -m http.server 8000` and open http://localhost:8000 (do not use file://). Run `npm test` using Node.js 20+. Current UI and heuristic engines are transitional; no React migration, real asset retrieval, AI generation or production backend in this refactor. Existing local storage key is retained. Main remains unchanged pending review.

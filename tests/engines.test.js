@@ -1,0 +1,16 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {defaults,loadProject,saveProject} from '../src/core/storage.js';
+import {generateDrafts} from '../src/engines/content.js';
+import {designPlan,designMarkdown,wireBlocks,contrast} from '../src/engines/design.js';
+import {estimate} from '../src/engines/scope.js';
+import {aiFiles} from '../src/engines/handover.js';
+import {mediaLinks} from '../src/adapters/media.js';
+const sample=()=>({...defaults().data,name:'Rice Farm',description:'Rice farming',offer:'Rice',location:'Chhattisgarh',pages:['Home','Contact']});
+test('legacy project migration and persistence',()=>{let raw=JSON.stringify({data:sample(),kit:{Home:'draft'},stage:3,active:'Home'});let storage={getItem:()=>raw,setItem:(k,v)=>{raw=v}};let p=loadProject(storage);assert.equal(p.kit.Home,'draft');assert.equal(p.stage,3);assert.ok(saveProject(storage,p));assert.equal(JSON.parse(raw).schemaVersion,1)});
+test('corrupt storage fallback',()=>assert.equal(loadProject({getItem:()=>'{'}).stage,0));
+test('content has selected pages and no undefined CTA for custom goals',()=>{let d=generateDrafts({...sample(),goal:'Other'});assert.deepEqual(Object.keys(d),['Home','Contact']);assert.ok(d.Home.includes('Rice Farm'));assert.ok(!d.Home.includes('CTA: undefined'))});
+test('design contrast and edited wireframe export',()=>{let d={...sample(),wireEdits:{Home:[['Custom section','note','split']]}};assert.ok(contrast(designPlan(d).palette[4],designPlan(d).palette[2])>=4.5);assert.equal(wireBlocks(d,'Home')[0][0],'Custom section');assert.ok(designMarkdown(d).includes('Custom section'))});
+test('scope includes dependencies once and custom complexity remains finite',()=>{let e=estimate({...sample(),hireMode:'Selected features only',selectedFeatures:['Subscriptions / memberships','Authentication'],complexity:'Other'});assert.equal(e.base,0);assert.equal(e.chosen.filter(x=>x[0]==='Authentication').length,1);assert.ok(e.dependencies.includes('Payment integration'));assert.ok(Number.isFinite(estimate({...sample(),complexity:'Other'}).subtotal))});
+test('handover contains structured project and custom choices',()=>{let d={...sample(),industry:'Other',industryOther:'Drone surveying',aiTarget:'Claude'};let f=aiFiles(d,generateDrafts(d));assert.ok(f['CLAUDE.md']);assert.equal(JSON.parse(f['PROJECT-CONTEXT.json']).customChoices.industry,'Drone surveying')});
+test('media link encoding',()=>assert.ok(mediaLinks({...sample(),offer:'Rice & wheat'})[0][2].includes('%26')));
