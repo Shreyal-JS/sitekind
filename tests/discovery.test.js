@@ -1,0 +1,6 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {analyzeIdea,suggestions,nextQuestion,initialContext} from '../src/engines/discovery.js';
+test('evidence-linked proposals',()=>{const a=analyzeIdea('A rice farm selling to wholesalers');assert.equal(a.industry.value,'Agriculture');assert.equal(a.audience.value,'wholesalers');assert.equal(a.goal.value,'Generate enquiries')});
+test('ambiguous descriptions do not force a sector',()=>{assert.equal(analyzeIdea('A software app for hospitals').industry,null);assert.equal(analyzeIdea('A custom idea').industry,null)});
+test('explicit choices and dismissed proposals respected',()=>{assert.equal(suggestions({description:'rice farm',industry:'Retail'}).length,0);assert.equal(suggestions({description:'rice farm',industry:'Other',dismiss_industry:'Agriculture'}).length,0)});
+test('questions skip answered and dismissed fields',()=>{const d={description:'A business',industry:'Other',goal:'Get bookings',offer:'Consulting',audience:'Businesses',skip_access:true,name:'Example'};assert.equal(nextQuestion(d),null);assert.equal(nextQuestion({...d,skip_access:false}).key,'access')});
+test('no silent inferred facts',()=>{const d=initialContext({description:'rice farm',industry:'Other'});assert.equal(d.industry,'Other');assert.equal(d.name,'Untitled project');assert.equal(d.audience,undefined)});

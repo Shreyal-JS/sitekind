@@ -1,4 +1,5 @@
 import {useEffect,useState,useRef} from 'react';
+import {initialContext} from '../engines/discovery.js';
 import {pages,niches,roles} from '../core/catalog.js';
 import {engine,persistence,download} from './engines';
 import {Brand,Field,Choice,Heading,BlueprintArt,Select} from './components';
@@ -23,10 +24,10 @@ export default function App(){
  const [view,setView]=useNavigation();
  const d=project.data,ready=project.stage===3;const mainRef=useRef<HTMLElement>(null);const previousView=useRef(view);useEffect(()=>{if(previousView.current!==view){previousView.current=view;setNotice('');mainRef.current?.focus({preventScroll:true});window.scrollTo(0,0)}},[view]);
  useEffect(()=>{setSaved(persistence.save(project))},[project]);
- const update=(k:string,v:unknown)=>setProject(p=>{const data={...p.data,[k]:v};if(k==='pages'){const next=engine.drafts(data);return {...p,data,kit:Object.fromEntries(data.pages.map(pg=>[pg,p.kit[pg]??next[pg]??'']))}}return {...p,data}});
+ const update=(k:string,v:unknown)=>setProject(p=>{const data={...p.data,[k]:v,...(['industry','goal','audience'].includes(k)?{['confirmed_'+k]:true}:{})};if(k==='pages'){const next=engine.drafts(data);return {...p,data,kit:Object.fromEntries(data.pages.map(pg=>[pg,p.kit[pg]??next[pg]??'']))}}return {...p,data}});
  const edit=(k:string)=>String(d[k]??'');
  const changePage=(p:Page)=>setPage(p);
- const start=()=>{if(!d.description?.trim())return;setProject(p=>{const data={...p.data,name:p.data.name?.trim()||'Untitled project',pages:p.data.pages.length?p.data.pages:['Home' as Page]};return {...p,data,kit:engine.drafts(data),stage:3}});setView('Overview');setPage(d.pages[0]||'Home');window.scrollTo(0,0)};
+ const start=()=>{if(!d.description?.trim())return;setProject(p=>{const data={...initialContext(p.data),pages:p.data.pages.length?p.data.pages:['Home' as Page]} as ProjectData;return {...p,data,kit:engine.drafts(data),stage:3}});setView('Overview');setPage(d.pages[0]||'Home');window.scrollTo(0,0)};
  const reset=()=>{if(confirm('Clear the current project in this browser?')){setProject(persistence.empty());setView('Overview');setPage('Home')}};
  const regenerate=()=>{if(confirm('Replace all current content drafts?')){setProject(p=>({...p,kit:engine.drafts(p.data)}));setNotice('Drafts refreshed. Review before publishing.')}};
  const exportProject=()=>download('sitekind-project.json',JSON.stringify({...project,design:engine.design(d),scope:engine.estimate(d)},null,2));
@@ -46,5 +47,5 @@ export default function App(){
  {view==='Handover'&&<Handover {...workspaceProps}/>} 
  {view==='Studio'&&<Studio {...workspaceProps}/>} 
  {view==='Research'&&<Research {...workspaceProps}/>} 
- </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><span>Phase 1D/E · Review build</span></footer></>
+ </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><span>Phase 2A · Review build</span></footer></>
 }
