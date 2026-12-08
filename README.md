@@ -28,3 +28,7 @@ Native ES modules separate the existing UI, content/design/scope/handover engine
 
 ## Phase 1B — React/TypeScript review build
 Run `npm install`, `npm run dev`, `npm run build`, and `npm test`. The new entry is a React application with typed wrappers around the existing JavaScript engines. Original DOM prototype remains in src/app.js for reference. The interface is rewritten, not feature-parity complete: logo extraction, showcase, detailed scope fields and some advanced planning controls are not yet migrated. Media remains search links, not live retrieval; content remains template-based. No model calls or payment integration. Browser/build validation is required before merging. Keep main unchanged.
+
+
+## Phase 1C — Workspace modules and routing
+The workspace views are separate React modules, with hash-based navigation supporting refresh and browser history. Restored local logo extraction, wireframe editing and exports, optional detailed scope, research notes, readiness, combined AI export and consent-based local enquiry preparation. No automatic lead delivery, live OSINT, media fetching, or real AI content generation. Showcase is intentionally not restored as the previous design studies failed the quality bar. Build and browser tests still require execution; do not merge until verified.

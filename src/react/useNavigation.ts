@@ -1,0 +1,2 @@
+import {useEffect,useState} from 'react';import {routeFromHash,hashFor} from './navigation.js';import type {View} from './types';
+export function useNavigation(){const [view,setView]=useState<View>(()=>routeFromHash(location.hash) as View);useEffect(()=>{const sync=()=>setView(routeFromHash(location.hash) as View);window.addEventListener('hashchange',sync);return()=>window.removeEventListener('hashchange',sync)},[]);return [view,(v:View)=>{setView(v);if(location.hash!==hashFor(v))location.hash=hashFor(v)}] as const}

@@ -1,0 +1,1 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {routeFromHash,hashFor,views} from '../src/react/navigation.js';test('each route round trips',()=>{for(const v of views)assert.equal(routeFromHash(hashFor(v)),v)});test('unknown routes fall back safely',()=>{assert.equal(routeFromHash('#/missing'),'Overview');assert.equal(routeFromHash(''),'Overview')});
