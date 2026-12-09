@@ -40,3 +40,7 @@ Run `npm install`, `npm run build`, `npm test`, `npx playwright install chromium
 
 ## Phase 2A — Progressive discovery
 Evidence-linked local industry, objective and audience suggestions require confirmation; one optional question at a time follows. No LLM or remote research. Existing content generation remains template-based; refresh drafts after editing facts. Phase 1 tests retained; discovery tests added. Review branch only.
+
+
+## Phase 2B — Content composition and review
+Local rule-based page composition separates editable website copy, proposed SEO metadata, missing business facts, topic ideas and media direction. Content Studio previews individual page replacements before applying them; other drafts remain unchanged. Existing projects retain their previous text until regenerated. AI handover includes a content plan JSON. Claim review is pattern-based, not fact verification. The composer is limited to English and known scenarios; it is not semantic AI generation. No AI API calls. New engine and browser tests are included.
