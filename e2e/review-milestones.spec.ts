@@ -69,3 +69,20 @@ test('all five showcase demos respond to visitor interaction',async({page})=>{
  await page.reload();
  await expect(page.getByRole('heading',{name:'Take the long way.'})).toBeVisible();
 });
+test('duplicate and import remain separate from the active project',async({page})=>{
+ await page.goto('/');
+ await page.getByLabel('What are you building?').fill('A small landscape design practice');
+ await page.getByRole('button',{name:'Start planning'}).click();
+ await page.getByText('Saved versions and project copies',{exact:true}).click();
+ await page.getByLabel('Version or copy name').fill('Alternative direction');
+ await page.getByRole('button',{name:'Duplicate project'}).click();
+ await expect(page.getByRole('button',{name:'Open Alternative direction',exact:true})).toBeVisible();
+ await expect(page.locator('.project-label strong')).toHaveText('Untitled project');
+ await page.getByLabel('Import project JSON as a copy').setInputFiles({
+   name:'archive.json',mimeType:'application/json',
+   buffer:Buffer.from(JSON.stringify({stage:3,data:{description:'Imported garden project',name:'Archived practice',pages:['Home']},kit:{Home:'An archived draft.'}})),
+ });
+ await expect(page.getByRole('status')).toHaveText('Imported as a saved copy. Your open project was not changed.');
+ await expect(page.getByRole('button',{name:'Open Archived practice imported',exact:true})).toBeVisible();
+ await expect(page.locator('.project-label strong')).toHaveText('Untitled project');
+});

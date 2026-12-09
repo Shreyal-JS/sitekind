@@ -53,3 +53,4 @@
 .demo-fold .demo-hero>div{grid-area:1/1;z-index:1;align-self:end;padding:clamp(1.6rem,6vw,6rem);background:linear-gradient(0deg,#101f24 0%,#101f24e8 62%,#101f2400 100%)}
 .demo-fold .demo-hero .scene{grid-area:1/1;height:100%;min-height:30rem;object-fit:cover;align-self:start}
 @media(max-width:680px){.demo-joint .demo-hero,.demo-still .demo-hero,.demo-ink .demo-hero{grid-template-columns:1fr}.demo-ink .demo-hero>div{order:0}.demo-fold .demo-hero .scene{min-height:24rem}.demo-fold .demo-hero>div{padding-top:5rem}}
+.demo-page footer{color:var(--ink)}
