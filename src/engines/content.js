@@ -47,6 +47,7 @@ export function planPage(d,page){
  const c=context(d),name=c.n||'',body=compose(c,page);
  const missing=[];
  const need=(key,label)=>{if(!clean(d[key]))missing.push({key,label})};
+ if(!['Home','About','Products / Services','Contact','FAQ','Gallery','Blog'].includes(page)&&!clean(d.pageStructure?.[page]?.purpose))missing.push({key:'pagePurpose',label:'Confirm the purpose and content of this custom page'});
  if(!name)missing.push({key:'name',label:'Public business or project name'});
  if(['Home','About','Products / Services','FAQ'].includes(page))need('offer','Specific products or services');
  if(['Home','About'].includes(page))need('audience','Intended audience');
