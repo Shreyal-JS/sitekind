@@ -5,3 +5,5 @@ export interface Project {data:ProjectData;kit:Record<string,string>;stage:numbe
 export interface Design {style:string;alternative:string;reason:string;palette:string[];buttonText:string;typography:string;layout:string;motion:string;density:string;notes:string}
 export interface Estimate {mode:string;chosen:[string,number][];dependencies:string[];subtotal:number;upper:number;unpriced:boolean;custom:string}
 export type View='Overview'|'Content'|'Design'|'Structure'|'Media'|'Scope'|'Handover'|'Studio'|'Research';
+
+export interface ContentPlan {page:string;body:string;seo:{title:string;description:string;keywords:string};missing:{key:string;label:string}[];topics:string[];media:string;cta:string}

@@ -2,10 +2,11 @@ import {useState} from 'react';
 import {planPage,auditCopy,contentReport,replaceDraft} from '../../engines/content.js';
 import {download} from '../engines';
 import {Heading} from '../components';
+import type {ContentPlan} from '../types';
 import type {WorkspaceProps} from '../workspace';
 export default function Content({project,d,selectedPage,changePage,setProject,copy,setView}:WorkspaceProps){
  const [preview,setPreview]=useState<string|null>(null),[previewPage,setPreviewPage]=useState('');
- const plan=planPage(d,selectedPage),draft=project.kit[selectedPage]||'',flags=auditCopy(draft,d);
+ const plan:ContentPlan=planPage(d,selectedPage),draft=project.kit[selectedPage]||'',flags=auditCopy(draft,d);
  const candidate=previewPage===selectedPage?preview:null;
  const report=()=>contentReport(d,project.kit);
  return <><Heading eyebrow="02 / COPY" title="Words with a purpose.">Editable local copy drafts, with research needs and SEO metadata kept separate. Review every statement before publishing.</Heading>
