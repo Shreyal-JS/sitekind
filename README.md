@@ -44,3 +44,7 @@ Evidence-linked local industry, objective and audience suggestions require confi
 
 ## Phase 2B — Content composition and review
 Local rule-based page composition separates editable website copy, proposed SEO metadata, missing business facts, topic ideas and media direction. Content Studio previews individual page replacements before applying them; other drafts remain unchanged. Existing projects retain their previous text until regenerated. AI handover includes a content plan JSON. Claim review is pattern-based, not fact verification. The composer is limited to English and known scenarios; it is not semantic AI generation. No AI API calls. New engine and browser tests are included.
+
+
+## Phase 2C — Feature intelligence
+Local rule-based suggestions show evidence and approval controls. Technical feasibility and recurring-cost categories use selected features. Unknown features and custom work remain unpriced. Rates are illustrative. Feature analysis is included in AI handover. No AI inference or paid provider calls.

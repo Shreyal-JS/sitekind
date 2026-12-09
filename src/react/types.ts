@@ -7,3 +7,6 @@ export interface Estimate {mode:string;chosen:[string,number][];dependencies:str
 export type View='Overview'|'Content'|'Design'|'Structure'|'Media'|'Scope'|'Handover'|'Studio'|'Research';
 
 export interface ContentPlan {page:string;body:string;seo:{title:string;description:string;keywords:string};missing:{key:string;label:string}[];topics:string[];media:string;cta:string}
+
+export interface FeatureRecommendation {name:string;priority:string;reason:string;evidence:string;source:string;question:string;cost:number;selected:boolean}
+export interface FeaturePlan {recommendations:FeatureRecommendation[];feasibility:{architecture:string;warnings:string[];recurring:{category:string;basis:string}[];assumptions:string[];selected:string[];unknown:string[];budget:number|null;scope:Estimate};customRequirement:string}

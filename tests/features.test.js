@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {recommendFeatures,feasibility,featurePlan} from '../src/engines/features.js';
+import {estimate} from '../src/engines/scope.js';
+const d={industry:'Healthcare',goal:'Get bookings',pages:['Home','Contact'],description:'Patients need appointments and reminders',selectedFeatures:[]};
+test('evidence and no automatic selection',()=>{const r=recommendFeatures(d);assert.ok(r.some(x=>x.name==='Booking / scheduling'&&x.evidence==='appointments'));assert.ok(r.some(x=>x.name==='Notifications'));assert.equal(estimate(d).chosen.length,0)});
+test('simple negation',()=>{const r=recommendFeatures({...d,description:'No online payments. No appointments.'});assert.ok(!r.some(x=>x.name==='Payment integration'||x.name==='Booking / scheduling'))});
+test('dependencies and operating costs',()=>{const r=feasibility({...d,selectedFeatures:['Subscriptions / memberships','File uploads']});assert.ok(r.selected.includes('Authentication'));assert.ok(r.selected.includes('Payment integration'));assert.ok(r.recurring.some(x=>x.category==='Payment processing'));assert.ok(r.recurring.some(x=>x.category==='File storage'));assert.ok(r.warnings.some(x=>x.includes('health-data')))});
+test('conflict and budget warning',()=>{const r=feasibility({...d,requirements:'Static only',budgetTarget:'₹1,000',selectedFeatures:['Customer dashboard']});assert.ok(r.warnings.some(x=>x.includes('Potential conflict')));assert.ok(r.warnings.some(x=>x.includes('budget')));assert.equal(r.budget,1000)});
+test('unknown features need manual pricing',()=>{const r=featurePlan({...d,selectedFeatures:['Custom dispatch system']});assert.ok(r.feasibility.unknown.includes('Custom dispatch system'));assert.ok(r.feasibility.scope.unpriced)});
+test('dependency deduplication',()=>{const r=estimate({...d,hireMode:'Selected features only',selectedFeatures:['Subscriptions / memberships','Authentication','Subscriptions / memberships']});assert.equal(r.base,0);assert.equal(r.chosen.filter(x=>x[0]==='Authentication').length,1)});
