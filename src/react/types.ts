@@ -11,5 +11,5 @@ export interface ContentPlan {page:string;body:string;seo:{title:string;descript
 export interface FeatureRecommendation {name:string;priority:string;reason:string;evidence:string;source:string;question:string;cost:number;selected:boolean}
 export interface FeaturePlan {recommendations:FeatureRecommendation[];feasibility:{architecture:string;warnings:string[];recurring:{category:string;basis:string}[];assumptions:string[];selected:string[];unknown:string[];budget:number|null;scope:Estimate};customRequirement:string}
 
-export interface Asset {id:string;kind:'image'|'audio';title:string;creator:string;provider:string;url:string;sourceUrl:string;thumbnail:string;license:string;licenseVersion:string;licenseUrl:string;attribution:string;retrievedAt:string}
+export interface Asset {id:string;kind:'image'|'audio'|'video';title:string;creator:string;provider:string;url:string;sourceUrl:string;thumbnail:string;license:string;licenseVersion:string;licenseUrl:string;attribution:string;retrievedAt:string}
 export interface SavedAsset extends Asset {page:string;alt:string;reviewed:boolean}
