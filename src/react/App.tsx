@@ -47,5 +47,5 @@ export default function App(){
  {view==='Handover'&&<Handover {...workspaceProps}/>} 
  {view==='Studio'&&<Studio {...workspaceProps}/>} 
  {view==='Research'&&<Research {...workspaceProps}/>} 
- </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><span>Phase 2C · Review build</span></footer></>
+ </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><span>Phase 2D · Review build</span></footer></>
 }

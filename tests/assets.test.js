@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {normalizeAsset,searchURL,searchAssets,sanitizeSavedAssets,assetManifest} from '../src/adapters/assets.js';
+const x={id:'sample',title:'Rice harvest',url:'https://example.org/rice.jpg',foreign_landing_url:'https://example.org/source',thumbnail:'https://example.org/thumb.jpg',license:'by',license_url:'https://creativecommons.org/licenses/by/4.0/',creator:'Example',license_version:'4.0'};
+test('normalize safe licensed asset',()=>{const a=normalizeAsset(x,'image');assert.equal(a.creator,'Example');assert.equal(a.kind,'image')});
+test('reject invalid and mature assets',()=>{assert.equal(normalizeAsset({...x,url:'javascript:alert(1)'},'image'),null);assert.equal(normalizeAsset({...x,mature:true},'image'),null);assert.equal(normalizeAsset({...x,license_url:''},'image'),null)});
+test('encode terms and license filters',()=>{const u=new URL(searchURL({kind:'image',query:'rice & wheat',filter:'commercial'}));assert.equal(u.searchParams.get('q'),'rice & wheat');assert.equal(u.searchParams.get('license'),'cc0,pdm,by,by-sa')});
+test('filter provider results',async()=>{const r=await searchAssets({kind:'image',query:'rice',filter:'commercial'},{fetcher:async()=>({ok:true,json:async()=>({results:[x,{...x,id:'nc',license:'by-nc'}],page_count:3})})});assert.equal(r.assets.length,1);assert.equal(r.hasMore,true)});
+test('quota error',async()=>{await assert.rejects(()=>searchAssets({kind:'audio',query:'rain'},{fetcher:async()=>({status:429,ok:false})}),/quota/)});
+test('persist review and sanitize unsafe entries',()=>{const a={...normalizeAsset(x,'image'),page:'Home',alt:'Rice crop',reviewed:true};const r=sanitizeSavedAssets([a,{...a,url:'javascript:alert(1)'}]);assert.equal(r.length,1);assert.equal(r[0].reviewed,true);assert.equal(assetManifest({savedAssets:r}).assets[0].alt,'Rice crop')});

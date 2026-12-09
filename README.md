@@ -48,3 +48,7 @@ Local rule-based page composition separates editable website copy, proposed SEO 
 
 ## Phase 2C — Feature intelligence
 Local rule-based suggestions show evidence and approval controls. Technical feasibility and recurring-cost categories use selected features. Unknown features and custom work remain unpriced. Rates are illustrative. Feature analysis is included in AI handover. No AI inference or paid provider calls.
+
+
+## Phase 2D — Multimedia discovery (initial)
+Openverse image/audio search uses anonymous public access on explicit user action. Filters, pagination, error handling, previews, saved references, license review, attribution and JSON export are implemented. Verify original licenses and other rights. Video/GIF/animation remain external links. Provider tests use fixtures; live network availability and browser CORS remain to be verified. No keys or paid inference. See https://api.openverse.org/v1/.
