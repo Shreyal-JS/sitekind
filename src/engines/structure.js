@@ -3,6 +3,7 @@ export function validPageName(v){return typeof v==='string'&&v===v.trim()&&v.len
 export function pageNames(list){if(!Array.isArray(list))return [];const seen=new Set();return list.filter(p=>{if(!validPageName(p)||seen.has(p.toLowerCase()))return false;seen.add(p.toLowerCase());return true}).slice(0,60)}
 export function slugFor(v){return String(v).normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,64)||'page'}
 const navTypes=['Primary','Footer','Hidden'];
+/** @returns {Record<string, {parent:string,slug:string,nav:'Primary'|'Footer'|'Hidden',purpose:string}>} */
 export function normalizeStructure(d){
  const names=pageNames(d.pages),root=names.includes('Home')?'Home':names[0],raw=d.pageStructure&&typeof d.pageStructure==='object'?d.pageStructure:{},nodes={};
  for(const p of names){const v=Object.hasOwn(raw,p)?raw[p]:null,slug=typeof v?.slug==='string'&&/^[\p{L}\p{N}]+(?:-[\p{L}\p{N}]+)*$/u.test(v.slug)&&v.slug.length<=64?v.slug:slugFor(p);nodes[p]={parent:p===root?'':names.includes(v?.parent)&&v.parent!==p?v.parent:root,slug:p===root?'':slug,nav:p===root?'Primary':navTypes.includes(v?.nav)?v.nav:'Primary',purpose:typeof v?.purpose==='string'?v.purpose.slice(0,500):''}}
