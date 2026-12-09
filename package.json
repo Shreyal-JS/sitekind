@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "test": "node --test",
     "test:e2e": "playwright test",
-    "start": "vite"
+    "start": "vite",
+    "gateway": "node --env-file=.env server/index.mjs"
   },
   "dependencies": {
     "react": "^19.0.0",

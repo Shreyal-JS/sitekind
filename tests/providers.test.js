@@ -1,0 +1,3 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {substituteWorkflow,validateRequest,registry} from '../server/providers.mjs';
+test('workflow substitution uses data not code',()=>{assert.deepEqual(substituteWorkflow({a:'{{PROMPT}}',b:'{{SEED}}'},'test',12),{a:'test',b:12});assert.throws(()=>substituteWorkflow({},'test',12))});
+test('unknown providers and types rejected',()=>{assert.throws(()=>validateRequest({kind:'text',provider:'https://example.com',prompt:'test'}));assert.throws(()=>validateRequest({kind:'__proto__',provider:'x',prompt:'test'}));assert.equal(registry.text.length,3)});
