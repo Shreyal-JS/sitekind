@@ -18,4 +18,12 @@ export const engine={
  media:(d:ProjectData)=>mediaLinks(d) as [string,string,string][]
 };
 export const persistence={load:()=>loadProject(localStorage) as Project,save:(p:Project)=>saveProject(localStorage,p),empty:()=>defaults() as Project};
-export function download(name:string,content:string){const url=URL.createObjectURL(new Blob([content],{type:name.endsWith('.json')?'application/json':'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
+export function downloadBlob(name:string,blob:Blob){
+ const url=URL.createObjectURL(blob);
+ const anchor=document.createElement('a');anchor.href=url;anchor.download=name;
+ document.body.append(anchor);anchor.click();anchor.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+export function download(name:string,content:string){
+ downloadBlob(name,new Blob([content],{type:name.endsWith('.json')?'application/json':'text/plain;charset=utf-8'}));
+}
