@@ -17,7 +17,7 @@ const rules=[
 ['API integration',/\b(?:api|external systems?|webhooks?)\b/i,'Connect external services.','Confirm access, quotas and errors.'],
 ['CRM integration',/\b(?:crm|lead management)\b/i,'Connect enquiries to sales.','Confirm provider and consent.'],
 ['PWA / offline support',/\b(?:offline|pwa|installable)\b/i,'Support offline workflows.','Define caching and synchronization.'],
-['Advanced forms',/\b(?:enquir(?:y|ies)|inquir(?:y|ies)|rfq|quotations?|contact forms?)\b/i,'Collect structured requests.','Define fields, destination and spam controls.'],
+['Advanced forms',/\b(?:enquir(?:y|ies)|inquir(?:y|ies)|rfq|quotations?|contact forms?|(?:repair|service|quote) requests?)\b/i,'Collect structured requests.','Define fields, destination and spam controls.'],
 ['Interactive calculator',/\b(?:calculator|calculate|instant estimate)\b/i,'Estimate quantities or costs.','Confirm formulas and input limits.'],
 ['Workflow automation',/\b(?:automate|automation|approval workflow|repetitive tasks)\b/i,'Reduce repetitive work.','Map triggers, exceptions and recovery.'],
 ['Subscriptions / memberships',/\b(?:subscriptions?|memberships?|recurring billing)\b/i,'Manage recurring access or billing.','Confirm billing and cancellation.']];
