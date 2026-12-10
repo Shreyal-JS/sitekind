@@ -19,11 +19,28 @@ jobs:
       - run: npm ci --no-audit --no-fund
       - run: npm run build
       - run: npm test
-      - run: npx playwright install --with-deps chromium
+      - name: Install Chromium and system dependencies (retry transient package failures)
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps chromium; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1
       - run: npm run test:e2e
-      - run: npx playwright install --with-deps firefox webkit
+      - name: Install Firefox and WebKit (retry transient package failures)
+        run: |
+          for attempt in 1 2 3; do
+            if npx playwright install --with-deps firefox webkit; then exit 0; fi
+            sleep $((attempt * 5))
+          done
+          exit 1
       - run: npx playwright test --config playwright.cross.config.ts
-      - run: npm audit --omit=dev --audit-level=high
+      - name: Production dependency vulnerability check
+        run: npm audit --omit=dev --audit-level=high
+      - name: Install optional pinned accessibility audit tool
+        run: npm install --prefix .sitekind-private/audit --no-save --package-lock=false --ignore-scripts --no-audit --no-fund axe-core@4.10.3
+      - name: Accessibility baseline report (Chromium)
+        run: node scripts/accessibility-review.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
