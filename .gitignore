@@ -5,5 +5,3 @@ dist/
 !.env.example
 
 .sitekind-private/
-playwright-report/
-test-results/
