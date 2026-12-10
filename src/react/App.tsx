@@ -64,5 +64,5 @@ export default function App(){
  {view==='Handover'&&<Handover {...workspaceProps}/>} 
  {view==='Studio'&&<Studio {...workspaceProps}/>} 
  {view==='Research'&&<Research {...workspaceProps}/>} 
- </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><a className="sk4-footer-link" href={showcaseHref}>Design showcase</a><ReviewLinks/></footer></>
+ </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><a className="sk4-footer-link" href={showcaseHref}>Design showcase</a><a href="/showcase/">Showcase index</a><ReviewLinks/></footer></>
 }
