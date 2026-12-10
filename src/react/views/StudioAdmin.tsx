@@ -103,6 +103,7 @@ export default function StudioAdmin(){
     <label className="field"><span>Enquiry status</span><select aria-label={'Status for '+lead.name} value={lead.status} disabled={busy} onChange={e=>void update(lead.id,e.target.value as Status)}>
      {statuses.map(s=><option key={s} value={s}>{names[s]}</option>)}
     </select></label>
+    <button className="quiet" disabled={busy} onClick={async()=>{if(!confirm('Permanently delete this enquiry and its stored brief?'))return;setBusy(true);try{await studioRequest('/leads/'+encodeURIComponent(lead.id),{method:'DELETE'});setRefresh(n=>n+1)}catch(err){sessionError(err)}finally{setBusy(false)}}}>Delete enquiry</button>
    </article>)}
    {(offset>0||next!==null)&&<div className="actions">
     <button className="quiet" disabled={offset===0||loading} onClick={()=>setOffset(o=>Math.max(0,o-25))}>Previous</button>

@@ -209,6 +209,11 @@ export function createStudio({env=process.env,fetcher=fetch,send,clock=Date.now}
           WHERE (?='all' OR l.status=?) ORDER BY l.created DESC,l.rowid DESC LIMIT 26 OFFSET ?`).all(status,status,offset);
         response(res,200,{leads:rows.slice(0,25).map(summary),next:rows.length>25?offset+25:null});return true;
       }
+      if(method==='DELETE'&&/^\/leads\/[^/]+$/.test(path)){
+        authenticate(req);const id=path.slice(7);if(!validID(id))throw bad('Invalid enquiry reference.');
+        if(!db.prepare('DELETE FROM studio_leads WHERE id=?').run(id).changes)throw new StudioError(404,'Enquiry not found.');
+        response(res,200,{deleted:true});return true;
+      }
       if(method==='PATCH'&&/^\/leads\/[^/]+$/.test(path)){
         authenticate(req);
         const id=path.slice(7), data=await readJSON(req);

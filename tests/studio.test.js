@@ -96,7 +96,7 @@ test('outbox retries without changing the saved lead and displays provider accep
 
 test('notifications default to disabled and enabling Studio without owner configuration fails closed',async t=>{
  const {call}=await fixture(t,{env:{SITEKIND_STUDIO_ENABLED:'no'}});
- assert.deepEqual((await call('/capabilities')).body,{enabled:false,notifications:false});
+ assert.deepEqual((await call('/capabilities')).body,{enabled:false,notifications:false,feedback:false});
  assert.equal((await call('/enquiries',{method:'POST',body:lead()})).status,503);
  assert.throws(()=>createStudio({env:{SITEKIND_STUDIO_ENABLED:'yes'}}),/ADMIN_HASH/);
 });
@@ -111,3 +111,21 @@ test('SQLite persists across server restart', async t=>{
  const cookie=await login(reopened.call);
  assert.equal((await reopened.call('/leads',{cookie})).body.leads[0].id,res.body.id);
 });
+
+test('feedback is explicitly enabled, consented, private and deletable',async t=>{
+ const {call}=await fixture(t,{env:{SITEKIND_FEEDBACK_ENABLED:'yes'}});
+ const body={consent:true,category:'Bug',rating:3,message:'Synthetic feedback'};
+ assert.equal((await call('/capabilities')).body.feedback,true);
+ assert.equal((await call('/feedback',{method:'POST',body:{...body,consent:false}})).status,400);
+ assert.equal((await call('/feedback',{method:'POST',body,source:'https://other.invalid'})).status,403);
+ const saved=await call('/feedback',{method:'POST',body});assert.equal(saved.status,201);
+ assert.equal((await call('/feedback')).status,401);
+ assert.equal((await call('/feedback/'+saved.body.id,{method:'DELETE'})).status,401);
+ const cookie=await login(call);assert.equal((await call('/feedback',{cookie})).body.feedback[0].message,body.message);
+ assert.equal((await call('/feedback/'+saved.body.id,{method:'DELETE',cookie})).status,200);
+ assert.equal((await call('/feedback',{cookie})).body.feedback.length,0);
+ const entry=await call('/enquiries',{method:'POST',body:lead()});
+ assert.equal((await call('/leads/'+entry.body.id,{method:'DELETE',cookie})).status,200);
+ assert.equal((await call('/leads',{cookie})).body.leads.length,0);
+});
+test('feedback defaults to disabled even if Studio enabled',async t=>{const {call}=await fixture(t);assert.equal((await call('/feedback',{method:'POST',body:{consent:true,category:'Bug',rating:4,message:'Test'}})).status,503)});

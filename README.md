@@ -16,6 +16,7 @@ To review the built app, run `npm run build` and `npm run preview`.
 The optional SQLite Studio, private owner dashboard, email and website research
 configuration are documented in [the Phase 3 setup guide](docs/section-9-phase-3.md).
 They start disabled without configuration. The release is not deployed.
+For remaining Phase 4 review, see [release review checklist](docs/section-9-release-review.md). Privacy, terms and feedback are available from the workspace footer; indexing is disabled on this review build.
 
 ## Historical notes
 

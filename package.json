@@ -10,7 +10,8 @@
     "test": "node --test",
     "test:e2e": "playwright test",
     "start": "vite",
-    "gateway": "node --env-file=.env server/index.mjs"
+    "gateway": "node --env-file=.env server/index.mjs",
+    "seo:preview": "node scripts/seo-preview.mjs"
   },
   "dependencies": {
     "fflate": "0.8.4",
