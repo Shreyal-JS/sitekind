@@ -96,7 +96,7 @@ test('outbox retries without changing the saved lead and displays provider accep
 
 test('notifications default to disabled and enabling Studio without owner configuration fails closed',async t=>{
  const {call}=await fixture(t,{env:{SITEKIND_STUDIO_ENABLED:'no'}});
- assert.deepEqual((await call('/capabilities')).body,{enabled:false,notifications:false,feedback:false});
+ assert.deepEqual((await call('/capabilities')).body,{enabled:false,notifications:false,feedback:false,analytics:false});
  assert.equal((await call('/enquiries',{method:'POST',body:lead()})).status,503);
  assert.throws(()=>createStudio({env:{SITEKIND_STUDIO_ENABLED:'yes'}}),/ADMIN_HASH/);
 });
@@ -129,3 +129,16 @@ test('feedback is explicitly enabled, consented, private and deletable',async t=
  assert.equal((await call('/leads',{cookie})).body.leads.length,0);
 });
 test('feedback defaults to disabled even if Studio enabled',async t=>{const {call}=await fixture(t);assert.equal((await call('/feedback',{method:'POST',body:{consent:true,category:'Bug',rating:4,message:'Test'}})).status,503)});
+
+test('aggregate analytics requires consent and owner read access; no arbitrary payload',async t=>{
+ const {call}=await fixture(t,{env:{SITEKIND_ANALYTICS_ENABLED:'yes'}});
+ const body={event:'project_started',consent:true};
+ assert.equal((await call('/capabilities')).body.analytics,true);
+ assert.equal((await call('/metrics',{method:'POST',body:{...body,consent:false}})).status,400);
+ assert.equal((await call('/metrics',{method:'POST',body:{...body,prompt:'not allowed'}})).status,400);
+ assert.equal((await call('/metrics',{method:'POST',body:{...body,event:'unknown'}})).status,400);
+ assert.equal((await call('/metrics',{method:'POST',body})).status,200);
+ assert.equal((await call('/metrics',{method:'POST',body})).status,200);
+ assert.equal((await call('/metrics')).status,401);
+ const cookie=await login(call);const r=await call('/metrics',{cookie});assert.equal(r.body.days.length,1);assert.equal(r.body.days[0].count,2);assert.deepEqual(Object.keys(r.body.days[0]).sort(),['count','day','event']);
+});

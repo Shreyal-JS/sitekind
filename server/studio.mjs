@@ -78,6 +78,9 @@ function transport(env,fetcher) {
 export function createStudio({env=process.env,fetcher=fetch,send,clock=Date.now}={}) {
   const enabled=env.SITEKIND_STUDIO_ENABLED==='yes';
   const feedbackEnabled=enabled&&env.SITEKIND_FEEDBACK_ENABLED==='yes';
+  const analyticsEnabled=enabled&&env.SITEKIND_ANALYTICS_ENABLED==='yes';
+  const metricNames=['workspace_opened','project_started','showcase_opened','project_exported'];
+  const consumeMetrics=limiter(120,60*60*1000);
   const insecure=env.SITEKIND_STUDIO_LOCAL_HTTP==='yes';
   const origin=env.SITEKIND_STUDIO_ORIGIN;
   const hash=env.SITEKIND_STUDIO_ADMIN_HASH;
@@ -96,6 +99,7 @@ export function createStudio({env=process.env,fetcher=fetch,send,clock=Date.now}
       CREATE TABLE IF NOT EXISTS studio_leads(id TEXT PRIMARY KEY, request_id TEXT NOT NULL UNIQUE, signature TEXT NOT NULL, created INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','in_review','closed')), payload TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS studio_sessions(key TEXT PRIMARY KEY, expiry INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS studio_outbox(lead_id TEXT PRIMARY KEY REFERENCES studio_leads(id) ON DELETE CASCADE, state TEXT NOT NULL CHECK(state IN ('pending','sending','sent','failed')), attempts INTEGER NOT NULL DEFAULT 0, due INTEGER NOT NULL, sent INTEGER);
+      CREATE TABLE IF NOT EXISTS studio_metrics(day TEXT NOT NULL,event TEXT NOT NULL,count INTEGER NOT NULL CHECK(count>=0),PRIMARY KEY(day,event));
       CREATE TABLE IF NOT EXISTS studio_feedback(id TEXT PRIMARY KEY, created INTEGER NOT NULL, category TEXT NOT NULL, rating INTEGER NOT NULL, message TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS studio_leads_status_created ON studio_leads(status,created DESC);`);
   }
@@ -139,7 +143,7 @@ export function createStudio({env=process.env,fetcher=fetch,send,clock=Date.now}
     if(!url.pathname.startsWith('/api/studio/')) return false;
     const path=url.pathname.slice(11),method=req.method;
     try {
-      if(method==='GET'&&path==='/capabilities') {response(res,200,{enabled,notifications:!!email,feedback:feedbackEnabled});return true;}
+      if(method==='GET'&&path==='/capabilities') {response(res,200,{enabled,notifications:!!email,feedback:feedbackEnabled,analytics:analyticsEnabled});return true;}
       if(!enabled) throw new StudioError(503,'Online enquiries are not configured.');
       if(method!=='GET'&&method!=='HEAD') allowOrigin(req);
       if(method==='POST'&&path==='/enquiries') {
@@ -159,6 +163,20 @@ export function createStudio({env=process.env,fetcher=fetch,send,clock=Date.now}
           db.exec('COMMIT');
         } catch (err) {db.exec('ROLLBACK');throw err;}
         response(res,201,{id,saved:true}); return true;
+      }
+      if(method==='POST'&&path==='/metrics'){
+        if(!analyticsEnabled)throw new StudioError(503,'Analytics is not configured.');
+        consumeMetrics(remote(req),clock());const input=await readJSON(req);
+        if(!object(input)||input.consent!==true||!metricNames.includes(input.event)||Object.keys(input).some(k=>!['event','consent'].includes(k)))throw bad('Invalid usage event.');
+        const day=new Date(clock()).toISOString().slice(0,10),cutoff=new Date(clock()-90*86400000).toISOString().slice(0,10);
+        db.prepare('DELETE FROM studio_metrics WHERE day<?').run(cutoff);
+        db.prepare('INSERT INTO studio_metrics(day,event,count) VALUES (?,?,1) ON CONFLICT(day,event) DO UPDATE SET count=MIN(count+1,1000000)').run(day,input.event);
+        response(res,200,{counted:true});return true;
+      }
+      if(method==='GET'&&path==='/metrics'){
+        authenticate(req);const cutoff=new Date(clock()-29*86400000).toISOString().slice(0,10);
+        const rows=db.prepare('SELECT day,event,count FROM studio_metrics WHERE day>=? ORDER BY day DESC,event').all(cutoff);
+        response(res,200,{enabled:analyticsEnabled,days:rows});return true;
       }
       if(method==='POST'&&path==='/feedback'){
         if(!feedbackEnabled)throw new StudioError(503,'Feedback is not configured.');

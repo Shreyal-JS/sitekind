@@ -1,5 +1,5 @@
 import test from 'node:test';import assert from 'node:assert/strict';
-import {readMetrics,setMetricsConsent,countMetric,clearSitekindData} from '../src/core/feedback.js';
+import {readMetrics,setMetricsConsent,countMetric,clearSitekindData,setSharedMetrics,recordUsage} from '../src/core/feedback.js';
 import {gatewayAllowed,providerError,previewCSP} from '../server/review-security.mjs';
 import {makeSeoPreview} from '../scripts/seo-preview.mjs';
 const store=()=>{const m=new Map();return {getItem:k=>m.get(k)||null,setItem:(k,v)=>m.set(k,v),removeItem:k=>m.delete(k)}};
@@ -8,3 +8,5 @@ test('clear local data preserves unrelated browser keys',()=>{const s=store();s.
 test('gateway rejects spoofed origins, absent mutation origin and cross-site requests',()=>{const o=['http://127.0.0.1:5173'],r={host:'127.0.0.1:8787',origin:o[0],method:'POST'};assert.equal(gatewayAllowed(r,o),true);assert.equal(gatewayAllowed({...r,origin:undefined},o),false);assert.equal(gatewayAllowed({...r,origin:'https://evil.invalid'},o),false);assert.equal(gatewayAllowed({...r,host:'evil.invalid'},o),false);assert.equal(gatewayAllowed({...r,method:'GET',site:'cross-site'},o),false);assert.match(previewCSP,/frame-ancestors 'none'/)});
 test('provider errors do not disclose local file paths or secrets',()=>{assert.equal(providerError(Error('ENOENT /private/key.json')),'Provider request failed. Check private gateway configuration.');assert.equal(providerError(Error('Provider HTTP 429')),'Provider HTTP 429')});
 test('SEO preparation excludes private and hash routes',()=>{const r=makeSeoPreview('https://example.invalid');assert.match(r.sitemap,/<loc>https:\/\/example.invalid\/<\/loc>/);assert.ok(!r.sitemap.includes('/admin'));assert.throws(()=>makeSeoPreview('http://example.invalid'));assert.throws(()=>makeSeoPreview('https://example.invalid/#/admin'));assert.throws(()=>makeSeoPreview('https://user:secret@example.invalid'))});
+
+test('no remote usage request before separate consent or after withdrawal',async()=>{const s=store(),sent=[];const send=async(u,init)=>{sent.push(JSON.parse(init.body));return {ok:true}};assert.equal(setSharedMetrics(s,true),false);await recordUsage(s,'project_started',send);setMetricsConsent(s,true);await recordUsage(s,'project_started',send);assert.equal(sent.length,0);setSharedMetrics(s,true);await recordUsage(s,'project_started',send);assert.deepEqual(sent,[{event:'project_started',consent:true}]);setMetricsConsent(s,false);await recordUsage(s,'project_started',send);assert.equal(sent.length,1)});

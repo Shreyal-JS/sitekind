@@ -1,5 +1,5 @@
 import ReviewPages,{ReviewLinks,reviewRoutes} from './ReviewPages';
-import {countMetric} from '../core/feedback.js';
+import {recordUsage} from '../core/feedback.js';
 import {normalizeStructure,pageNames,structureReport} from '../engines/structure.js';
 import {lazy,Suspense,useEffect,useState,useRef} from 'react';
 import {initialContext} from '../engines/discovery.js';
@@ -32,7 +32,7 @@ export default function App(){
  const [hash,setHash]=useState(()=>window.location.hash);
  useEffect(()=>{const sync=()=>setHash(window.location.hash);addEventListener('hashchange',sync);return()=>removeEventListener('hashchange',sync)},[]);
  const [showcaseStyle,setShowcaseStyle]=useState('');
- const metricRoute=useRef('');useEffect(()=>{const next=isShowcase(hash)?'showcase_opened':reviewRoutes.includes(hash)?'':'workspace_opened';if(next&&next!==metricRoute.current)countMetric(localStorage,next);metricRoute.current=next},[hash]);
+ const metricRoute=useRef('');useEffect(()=>{const next=isShowcase(hash)?'showcase_opened':reviewRoutes.includes(hash)?'':'workspace_opened';if(next&&next!==metricRoute.current)void recordUsage(localStorage,next);metricRoute.current=next},[hash]);
  const openProject=(next:Project)=>{setProject(next);setPage(next.data.pages[0]||'Home');setView('Overview');};
  const d=project.data,ready=project.stage===3;const mainRef=useRef<HTMLElement>(null);const previousView=useRef(view);useEffect(()=>{if(previousView.current!==view){previousView.current=view;setNotice('');mainRef.current?.focus({preventScroll:true});window.scrollTo(0,0)}},[view]);
  useEffect(()=>{setSaved(persistence.save(project))},[project]);
@@ -42,10 +42,10 @@ export default function App(){
  }return {...p,data}});
  const edit=(k:string)=>String(d[k]??'');
  const changePage=(p:Page)=>setPage(p);
- const start=()=>{if(!d.description?.trim())return;countMetric(localStorage,'project_started');setProject(p=>{const data={...initialContext(p.data),pages:p.data.pages.length?p.data.pages:['Home' as Page]} as ProjectData;return {...p,data,kit:engine.drafts(data),stage:3}});setView('Overview');setPage(d.pages[0]||'Home');window.scrollTo(0,0)};
+ const start=()=>{if(!d.description?.trim())return;void recordUsage(localStorage,'project_started');setProject(p=>{const data={...initialContext(p.data),pages:p.data.pages.length?p.data.pages:['Home' as Page]} as ProjectData;return {...p,data,kit:engine.drafts(data),stage:3}});setView('Overview');setPage(d.pages[0]||'Home');window.scrollTo(0,0)};
  const reset=()=>{if(confirm('Clear the current project in this browser?')){setProject(persistence.empty());setView('Overview');setPage('Home')}};
  const regenerate=()=>{if(confirm('Replace all current content drafts?')){setProject(p=>({...p,kit:engine.drafts(p.data)}));setNotice('Drafts refreshed. Review before publishing.')}};
- const exportProject=()=>{countMetric(localStorage,'project_exported');return download('sitekind-project.json',JSON.stringify({...project,design:engine.design(d),scope:engine.estimate(d),sitemap:structureReport(d)},null,2));};
+ const exportProject=()=>{void recordUsage(localStorage,'project_exported');return download('sitekind-project.json',JSON.stringify({...project,design:engine.design(d),scope:engine.estimate(d),sitemap:structureReport(d)},null,2));};
  const selectedPage=d.pages.includes(page)?page:d.pages[0]||'Home';
  const setBlocks=(blocks:Block[])=>update('wireEdits',{...d.wireEdits,[selectedPage]:blocks});
  const copy=async(s:string)=>{try{await navigator.clipboard.writeText(s);setNotice('Copied to clipboard.')}catch{setNotice('Clipboard unavailable. Use a file export.')}};

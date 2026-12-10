@@ -1,3 +1,4 @@
+import UsageSummary from '../UsageSummary';
 import FeedbackInbox from '../FeedbackInbox';
 import {useEffect,useState} from 'react';
 import {Heading} from '../components';
@@ -79,7 +80,7 @@ export default function StudioAdmin(){
    <button disabled={busy||!password}>Sign in</button>
   </form>}
   {auth==='signed-in'&&<>
-   <FeedbackInbox/>
+   <FeedbackInbox/><UsageSummary/>
    <section className="sheet">
     <div className="actions">
      <label className="field"><span>Filter by status</span><select aria-label="Filter by status" value={status} onChange={e=>{setOffset(0);setStatus(e.target.value as 'all'|Status)}}>
