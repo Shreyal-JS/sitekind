@@ -18,17 +18,29 @@ async function fixture(t, options={}) {
  const http=createServer(async(req,res)=>{
   if(!await studio.handle(req,res,new URL(req.url,'http://127.0.0.1'))){res.statusCode=404;res.end()}
  });
+ // Idempotent teardown: stop HTTP, close idle/active sockets, then release SQLite.
+ let closing;
+ const close=()=>closing??=(async()=>{
+  try{
+   if(http.listening){
+    await new Promise((resolve,reject)=>{
+     http.close(error=>error?reject(error):resolve());
+     http.closeAllConnections();
+    });
+   }
+  }finally{studio.close()}
+ })();
+ t.after(close);
  http.listen(0,'127.0.0.1');
  await once(http,'listening');
- t.after(async()=>{await new Promise(resolve=>http.close(resolve));studio.close()});
  const call=async(path,{method='GET',cookie,body,source=origin}={})=>{
   const headers={Origin:source};
   if(body!==undefined)headers['Content-Type']='application/json';
   if(cookie)headers.Cookie=cookie;
-  const response=await fetch('http://127.0.0.1:'+http.address().port+'/api/studio'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+  const response=await fetch('http://127.0.0.1:'+http.address().port+'/api/studio'+path,{method,headers,signal:AbortSignal.timeout(10000),body:body===undefined?undefined:JSON.stringify(body)});
   return {status:response.status,headers:response.headers,body:await response.json()};
  };
- return {studio,call};
+ return {studio,call,close};
 }
 const lead=(overrides={})=>({requestId:randomUUID(),name:'Test User',email:'test@example.invalid',scope:'Full website',consent:true,requirements:'Make a clear landing page',...overrides});
 async function login(call){
@@ -101,15 +113,26 @@ test('notifications default to disabled and enabling Studio without owner config
  assert.throws(()=>createStudio({env:{SITEKIND_STUDIO_ENABLED:'yes'}}),/ADMIN_HASH/);
 });
 
-test('SQLite persists across server restart', async t=>{
+test('SQLite persists across server restart', {timeout:30000}, async t=>{
  const dir=await mkdtemp(join(tmpdir(),'sitekind-studio-test-'));
- t.after(()=>rm(dir,{recursive:true,force:true}));
  const db=join(dir,'studio.sqlite');
- const {call}=await fixture(t,{env:{SITEKIND_DB_PATH:db}});
- const res=await call('/enquiries',{method:'POST',body:lead()});
- const reopened=await fixture(t,{env:{SITEKIND_DB_PATH:db}});
- const cookie=await login(reopened.call);
- assert.equal((await reopened.call('/leads',{cookie})).body.leads[0].id,res.body.id);
+ let first,reopened;
+ try{
+  first=await fixture(t,{env:{SITEKIND_DB_PATH:db}});
+  const res=await first.call('/enquiries',{method:'POST',body:lead()});
+  assert.equal(res.status,201);
+  await first.close(); // Simulate an actual shutdown before reopening the file.
+  reopened=await fixture(t,{env:{SITEKIND_DB_PATH:db}});
+  const cookie=await login(reopened.call);
+  assert.equal((await reopened.call('/leads',{cookie})).body.leads[0].id,res.body.id);
+ }finally{
+  // All handles must be released before Windows can unlink the database.
+  try{await reopened?.close()}finally{
+   try{await first?.close()}finally{
+    await rm(dir,{recursive:true,force:true,maxRetries:5,retryDelay:100});
+   }
+  }
+ }
 });
 
 test('feedback is explicitly enabled, consented, private and deletable',async t=>{

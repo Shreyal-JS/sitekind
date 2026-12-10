@@ -49,3 +49,15 @@ jobs:
             playwright-report/
             test-results/
           if-no-files-found: ignore
+
+  windows-studio:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm ci --no-audit --no-fund
+      - name: SQLite and private Studio regression tests on Windows
+        run: node --test --test-timeout=30000 tests/studio.test.js
