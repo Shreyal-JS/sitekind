@@ -55,5 +55,5 @@ export default function Studio({project,d,update,edit}:WorkspaceProps) {
     <button className={capability==='online'?'quiet':undefined} disabled={!valid||sending} onClick={()=>download('sitekind-enquiry.json',JSON.stringify({...payload(),estimate:engine.estimate(d)},null,2))}>Download enquiry</button>
     {receipt&&<button className="quiet" onClick={()=>{submission.current=null;setReceipt('');setConsent(false);setNotice('')}}>Prepare another request</button>}
    </div>
-  </div></>;
+  </div>{capability==='online'&&<p className="studio-owner-entry"><a href="#/admin">Owner sign-in ↗</a> · Private dashboard</p>}</>;
 }

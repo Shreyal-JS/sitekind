@@ -1,11 +1,16 @@
+import {blueprintMarkdown,createBlueprint} from './blueprint.js';
 import {strToU8,zipSync} from 'fflate';
 import {aiFiles} from './handover.js';
 import {featurePlan} from './features.js';
 import {structureReport} from './structure.js';
 import {reviewBrief} from './briefReview.js';
+import {researchEvidenceFile} from '../core/researchEvidence.js';
 
 export function bundleFiles(data,drafts){
  const files=aiFiles(data,drafts);
+ const blueprint=createBlueprint(data,drafts);
+ files['WEBSITE-BLUEPRINT.md']=blueprintMarkdown(blueprint);
+ files['WEBSITE-BLUEPRINT.json']=JSON.stringify(blueprint,null,2);
  if(files['.github-copilot-instructions.md']){
    files['.github/copilot-instructions.md']=files['.github-copilot-instructions.md'];
    delete files['.github-copilot-instructions.md'];
@@ -31,8 +36,17 @@ export function bundleFiles(data,drafts){
   '# Sitekind handover',
   'Open MASTER-PROMPT.md first. Review the context and assets before sharing them with any external service.',
   'Approve a sitemap and the scope before requesting implementation. Use TESTING-CHECKLIST.md to check the result.',
-  'This archive contains a plan and asset references, not a running website or third-party media files.',
+  'This archive contains a plan and asset references, not a running website or third-party media files. Any generated files available in this browser may be included separately; check GENERATED-FILES.json if present.',
  ].join('\n\n');
+ const research=researchEvidenceFile(data.researchEvidence);
+ if(research)files['RESEARCH-EVIDENCE.json']=research;
  return files;
 }
-export const handoverZIP=(data,drafts)=>zipSync(Object.fromEntries(Object.entries(bundleFiles(data,drafts)).map(([name,contents])=>[name,strToU8(contents)])),{level:5});
+export function handoverZIP(data,drafts,generatedFiles=new Map(),generatedStatus=[]){
+ const files=Object.fromEntries(Object.entries(bundleFiles(data,drafts)).map(([name,contents])=>[name,strToU8(contents)]));
+ if(generatedStatus.length)files['GENERATED-FILES.json']=strToU8(JSON.stringify({notice:'Generated artwork is not approved for publication. Check rights, quality and suitability.',files:generatedStatus},null,2));
+ for(const [name,bytes] of generatedFiles){
+  if(/^GENERATED\/gen-[a-f0-9-]{36}\.(?:jpg|png|webp)$/i.test(name)&&bytes instanceof Uint8Array)files[name]=bytes;
+ }
+ return zipSync(files,{level:5});
+}

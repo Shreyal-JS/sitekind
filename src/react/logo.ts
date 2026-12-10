@@ -1,1 +1,18 @@
-export async function extractLogo(file:File):Promise<string[]>{const img=await createImageBitmap(file,{resizeWidth:96,resizeHeight:96});try{const canvas=document.createElement('canvas');canvas.width=canvas.height=96;const ctx=canvas.getContext('2d');if(!ctx)throw Error('Canvas unavailable');ctx.drawImage(img,0,0);const pixels=ctx.getImageData(0,0,96,96).data,counts=new Map<string,number>();for(let i=0;i<pixels.length;i+=4){const [r,g,b,a]=pixels.slice(i,i+4);if(a<180||Math.min(r,g,b)>235||Math.max(r,g,b)<25)continue;const h='#'+[r,g,b].map(v=>Math.min(255,Math.round(v/32)*32).toString(16).padStart(2,'0')).join('');counts.set(h,(counts.get(h)||0)+1)}return [...counts].sort((a,b)=>b[1]-a[1]).slice(0,2).map(x=>x[0])}finally{img.close()}}
+import {colorsFromPixels} from '../engines/logo-colors.js';
+
+export async function extractLogo(file:File):Promise<string[]> {
+ const image=await createImageBitmap(file);
+ try {
+  const scale=Math.min(1,112/Math.max(image.width,image.height));
+  const canvas=document.createElement('canvas');
+  canvas.width=Math.max(1,Math.round(image.width*scale));
+  canvas.height=Math.max(1,Math.round(image.height*scale));
+  const context=canvas.getContext('2d',{willReadFrequently:true});
+  if(!context)throw new Error('Canvas unavailable');
+  context.drawImage(image,0,0,canvas.width,canvas.height);
+  const {data}=context.getImageData(0,0,canvas.width,canvas.height);
+  return colorsFromPixels(data,canvas.width,canvas.height);
+ } finally {
+  image.close();
+ }
+}

@@ -1,0 +1,40 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {unzipSync,strFromU8} from 'fflate';
+import {safeResearchSource,sanitizeResearchRecord,sanitizeResearchEvidence,isResearchStale,RESEARCH_EVIDENCE_NOTICE} from '../src/core/researchEvidence.js';
+import {parseBackup} from '../src/core/projectLibrary.js';
+import {loadProject,saveProject,defaults} from '../src/core/storage.js';
+import {handoverZIP} from '../src/engines/bundle.js';
+
+const source='https://example.com/planning';
+const checkedAt='2026-12-10T10:30:00.000Z';
+const record={source,checkedAt,title:'Practice',description:'Public page',headings:[{level:1,text:'Hello'}],navigation:[{path:'/work',label:'Work'}],observations:['No further evidence.']};
+test('research evidence drops unsafe sources, bogus dates, and non-evidence fields',()=>{
+ for(const v of ['javascript:alert(1)','http://example.com','https://alice:123@example.com','https://example.com/a?token=1','https://example.com/#foo','https://127.0.0.1','https://host.local','https://example.com:8443'])assert.equal(safeResearchSource(v),'',v);
+ assert.equal(sanitizeResearchRecord({...record,checkedAt:'2026-02-30T10:30:00.000Z'}),null);
+ assert.equal(sanitizeResearchRecord({...record,checkedAt:'not a date'}),null);
+ const safe=sanitizeResearchRecord({...record,unexpected:'not retained',canonicalPath:'//other.example.com',headings:[{level:8,text:'No'},...Array.from({length:45},()=>({level:3,text:'x'.repeat(500)}))],navigation:[{path:'//other.site',label:'Bad'},{path:'/no?query=x',label:'Bad'},{path:'/good',label:'Good'}]});
+ assert.equal(safe.unexpected,undefined);assert.equal(safe.canonicalPath,'');
+ assert.equal(safe.headings.length,39); assert.equal(safe.headings[0].text.length,260);
+ assert.deepEqual(safe.navigation,[{path:'/good',label:'Good'}]);
+ assert.equal(isResearchStale(checkedAt,Date.parse('2026-12-30T10:30:00Z')),false);
+ assert.equal(isResearchStale(checkedAt,Date.parse('2027-01-09T10:30:00Z')),true);
+ assert.equal(isResearchStale(checkedAt,Date.parse('2026-12-09T10:30:00Z')),true);
+});
+test('two research slots survive save, reload, JSON import and handover ZIP',()=>{
+ const base=defaults();
+ const input={...base,stage:3,data:{...base.data,description:'Boat repairs',researchEvidence:{existing:record,competitor:{...record,source:'https://example.org/'},unexpected:record}}};
+ const backing=new Map();const storage={setItem:(key,value)=>backing.set(key,value),getItem:key=>backing.get(key)};
+ assert.ok(saveProject(storage,input));
+ const loaded=loadProject(storage);
+ const expected=sanitizeResearchEvidence(input.data.researchEvidence);
+ assert.deepEqual(loaded.data.researchEvidence,expected);
+ assert.deepEqual(parseBackup(JSON.stringify(loaded)).data.researchEvidence,expected);
+ const zip=unzipSync(handoverZIP(loaded.data,loaded.kit));
+ const research=JSON.parse(strFromU8(zip['RESEARCH-EVIDENCE.json']));
+ assert.deepEqual(research.evidence,expected);
+ assert.equal(research.notice,RESEARCH_EVIDENCE_NOTICE);
+ const unsafe=parseBackup(JSON.stringify({...input,data:{...input.data,researchEvidence:{...input.data.researchEvidence,existing:{...record,source:'javascript:alert(1)'}}}}));
+ assert.equal(unsafe.data.researchEvidence.existing,null);
+ assert.equal(unsafe.data.researchEvidence.competitor.source,'https://example.org/');
+});

@@ -1,6 +1,6 @@
 import UsageSummary from '../UsageSummary';
 import FeedbackInbox from '../FeedbackInbox';
-import {useEffect,useState} from 'react';
+import {useEffect,useRef,useState} from 'react';
 import {Heading} from '../components';
 import {studioRequest} from '../studio-api';
 import './studio-admin.css';
@@ -16,6 +16,8 @@ const names={new:'New',in_review:'In review',closed:'Closed'};
 const notification=(s:string)=>({sent:'Accepted by email provider',pending:'Queued',sending:'Processing',failed:'Failed',disabled:'Disabled'}[s]||'Unavailable');
 
 export default function StudioAdmin(){
+ const view=useRef<HTMLElement>(null);
+ useEffect(()=>{view.current?.focus({preventScroll:true});window.scrollTo(0,0)},[]);
  const [auth,setAuth]=useState<'checking'|'signed-in'|'signed-out'|'disabled'>('checking');
  const [password,setPassword]=useState(''),[notice,setNotice]=useState(''),[busy,setBusy]=useState(false);
  const [status,setStatus]=useState<'all'|Status>('all'),[offset,setOffset]=useState(0),[next,setNext]=useState<number|null>(null);
@@ -69,7 +71,7 @@ export default function StudioAdmin(){
   try{await studioRequest('/leads/'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({status:nextStatus})});setRefresh(n=>n+1)}
   catch(err){sessionError(err)}finally{setBusy(false)}
  };
- return <main className="studio-admin">
+ return <main className="studio-admin" ref={view} tabIndex={-1}>
   <a href="#/overview">← Back to Sitekind</a>
   <Heading eyebrow="PRIVATE / SITEKIND STUDIO" title="Enquiry inbox.">Owner access only. Treat enquiries and briefs as private.</Heading>
   {notice&&<p className="notice" role="alert">{notice}</p>}
