@@ -1,5 +1,5 @@
 import {normalizeStructure,pageNames,structureReport} from '../engines/structure.js';
-import {useEffect,useState,useRef} from 'react';
+import {lazy,Suspense,useEffect,useState,useRef} from 'react';
 import {initialContext} from '../engines/discovery.js';
 import {pages,niches,roles} from '../core/catalog.js';
 import {engine,persistence,download} from './engines';
@@ -18,12 +18,18 @@ import Scope from './views/Scope';
 import Handover from './views/Handover';
 import Studio from './views/Studio';
 import Research from './views/Research';
+const Showcase=lazy(()=>import('./showcase/Showcase'));
+const showcaseHref='#/showcase';
+const isShowcase=(hash:string)=>hash===showcaseHref||hash.startsWith(showcaseHref+'/');
 const views=routeViews as View[];
 const goalOptions=['Generate enquiries','Sell products','Build credibility','Educate visitors','Get bookings'];
 const money=(n:number)=>'₹'+n.toLocaleString('en-IN');
 export default function App(){
  const [project,setProject]=useState<Project>(()=>persistence.load()),[page,setPage]=useState<Page>('Home'),[saved,setSaved]=useState(true),[mobile,setMobile]=useState(false),[notice,setNotice]=useState('');
  const [view,setView]=useNavigation();
+ const [hash,setHash]=useState(()=>window.location.hash);
+ useEffect(()=>{const sync=()=>setHash(window.location.hash);addEventListener('hashchange',sync);return()=>removeEventListener('hashchange',sync)},[]);
+ const [showcaseStyle,setShowcaseStyle]=useState('');
  const openProject=(next:Project)=>{setProject(next);setPage(next.data.pages[0]||'Home');setView('Overview');};
  const d=project.data,ready=project.stage===3;const mainRef=useRef<HTMLElement>(null);const previousView=useRef(view);useEffect(()=>{if(previousView.current!==view){previousView.current=view;setNotice('');mainRef.current?.focus({preventScroll:true});window.scrollTo(0,0)}},[view]);
  useEffect(()=>{setSaved(persistence.save(project))},[project]);
@@ -41,8 +47,9 @@ export default function App(){
  const setBlocks=(blocks:Block[])=>update('wireEdits',{...d.wireEdits,[selectedPage]:blocks});
  const copy=async(s:string)=>{try{await navigator.clipboard.writeText(s);setNotice('Copied to clipboard.')}catch{setNotice('Clipboard unavailable. Use a file export.')}};
  const workspaceProps:WorkspaceProps={project,d,update,edit,setView,selectedPage,setPage,changePage,setProject,setBlocks,copy,regenerate,mobile,setMobile};
+ if(isShowcase(hash))return <Suspense fallback={<main><p role="status">Loading design showcase…</p></main>}><Showcase route={hash} onApply={style=>{update('style',style);setShowcaseStyle(style);setView(ready?'Design':'Overview')}}/></Suspense>;
  return <><a className="skip-link" href="#workspace-main" onClick={e=>{e.preventDefault();mainRef.current?.focus()}}>Skip to content</a><header className="topbar"><a href="#/overview" className="brand-link" aria-label="Sitekind home"><Brand/></a><span className="top-note">Independent website planning</span><div className="top-actions"><span className="save-state">{saved?'Saved locally':'Not saved'}</span><button className="quiet" onClick={reset}>New project</button>{ready&&<button onClick={exportProject}>Export <span aria-hidden="true">↗</span></button>}</div></header>
- <main id="workspace-main" ref={mainRef} tabIndex={-1}>{!ready?<div className="entry"><section className="entry-copy"><span className="eyebrow"><span className="status-dot"/> A FREE, LOCAL-FIRST WORKSPACE</span><h1>Make the idea<br/> <em>work.</em></h1><p className="lead">Everything before you build. Turn your website idea into a plan for content, design and functionality.</p><div className="idea-form"><Field label="What are you building?" value={edit('description')} onChange={v=>update('description',v)} placeholder="A rice farm selling to wholesalers, a portfolio for my design work…" multiline/><div className="form-bottom"><span>No account. No AI credits.</span><button disabled={!d.description?.trim()} onClick={start}>Start planning <span aria-hidden="true">→</span></button></div></div><details className="entry-details"><summary>Personalize your starting point <span>Optional</span></summary><div className="field-grid"><Field label="Project name" value={edit('name')} onChange={v=>update('name',v)}/><Choice data={d} k="visitorRole" label="Your role" options={roles} update={update}/><Choice data={d} k="industry" label="Industry" options={Object.keys(niches)} update={update}/><Choice data={d} k="goal" label="Main objective" options={goalOptions} update={update}/></div></details><ProjectLibrary project={project} onOpen={openProject}/></section><BlueprintArt/><section className="entry-foot"><span>01 &nbsp; Discover</span><span>02 &nbsp; Plan</span><span>03 &nbsp; Build your way</span></section></div>:<div className="workspace"><aside><div className="project-label"><span className="eyebrow">YOUR WORKSPACE</span><strong>{d.name}</strong><small>Local project</small></div><nav aria-label="Workspace sections">{views.map((v,i)=><button key={v} aria-current={view===v?'page':undefined} className={view===v?'nav-item active':'nav-item'} onClick={()=>{setView(v);setNotice('')}}><span>{String(i+1).padStart(2,'0')}</span>{v}<span className="nav-arrow">↗</span></button>)}</nav><div className="aside-foot">Free to plan.<br/>Build independently or with a developer.</div></aside><section className="work-main">
+ <main id="workspace-main" ref={mainRef} tabIndex={-1}>{!ready?<div className="entry"><section className="entry-copy"><span className="eyebrow"><span className="status-dot"/> A FREE, LOCAL-FIRST WORKSPACE</span><h1>Make the idea<br/> <em>work.</em></h1><p className="lead">Everything before you build. Turn your website idea into a plan for content, design and functionality.</p><div className="idea-form"><Field label="What are you building?" value={edit('description')} onChange={v=>update('description',v)} placeholder="A rice farm selling to wholesalers, a portfolio for my design work…" multiline/><div className="form-bottom"><span>No account. No AI credits.</span><button disabled={!d.description?.trim()} onClick={start}>Start planning <span aria-hidden="true">→</span></button></div></div><p><a className="sk4-entry-link" href={showcaseHref}>Explore design showcase <span aria-hidden="true">↗</span></a></p>{showcaseStyle&&d.style===showcaseStyle&&<p role="status">Design direction selected: {showcaseStyle}.</p>}<details className="entry-details"><summary>Personalize your starting point <span>Optional</span></summary><div className="field-grid"><Field label="Project name" value={edit('name')} onChange={v=>update('name',v)}/><Choice data={d} k="visitorRole" label="Your role" options={roles} update={update}/><Choice data={d} k="industry" label="Industry" options={Object.keys(niches)} update={update}/><Choice data={d} k="goal" label="Main objective" options={goalOptions} update={update}/></div></details><ProjectLibrary project={project} onOpen={openProject}/></section><BlueprintArt/><section className="entry-foot"><span>01 &nbsp; Discover</span><span>02 &nbsp; Plan</span><span>03 &nbsp; Build your way</span></section></div>:<div className="workspace"><aside><div className="project-label"><span className="eyebrow">YOUR WORKSPACE</span><strong>{d.name}</strong><small>Local project</small></div><nav aria-label="Workspace sections">{views.map((v,i)=><button key={v} aria-current={view===v?'page':undefined} className={view===v?'nav-item active':'nav-item'} onClick={()=>{setView(v);setNotice('')}}><span>{String(i+1).padStart(2,'0')}</span>{v}<span className="nav-arrow">↗</span></button>)}</nav><div className="aside-foot">Free to plan.<br/>Build independently or with a developer.</div></aside><section className="work-main">
  {notice&&<p role="status" className="notice">{notice}</p>}
  {view==='Overview'&&<><Overview {...workspaceProps}/><ProjectLibrary project={project} onOpen={openProject}/></>}
  {view==='Content'&&<Content {...workspaceProps}/>} 
@@ -53,5 +60,5 @@ export default function App(){
  {view==='Handover'&&<Handover {...workspaceProps}/>} 
  {view==='Studio'&&<Studio {...workspaceProps}/>} 
  {view==='Research'&&<Research {...workspaceProps}/>} 
- </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><span>Section 9 · Review build</span></footer></>
+ </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><a className="sk4-footer-link" href={showcaseHref}>Design showcase</a></footer></>
 }
