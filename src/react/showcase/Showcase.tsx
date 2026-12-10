@@ -16,8 +16,8 @@ export default function Showcase({route,onApply}:{route:string;onApply:(style:st
  const pageTitle=selected?.name??(portfolio?'ANSCONS case study':'Sitekind showcase');
  useEffect(()=>{const title=document.title;document.title=pageTitle+' · Sitekind';return()=>{document.title=title}},[pageTitle]);
  return <div className={`sk4 ${selected?'sk4-'+selected.id:''}`}>
-   <header className="sk4-nav"><a href={showcaseHref}>Sitekind <span>/ Showcase</span></a><a href="#/overview">Back to workspace <span aria-hidden="true">↗</span></a></header>
-   <main className="sk4-main" ref={main} tabIndex={-1}>
+   <a className="skip-link" href="#showcase-main" onClick={e=>{e.preventDefault();main.current?.focus()}}>Skip to showcase content</a><header className="sk4-nav"><a href={showcaseHref}>Sitekind <span>/ Showcase</span></a><a href="#/overview">Back to workspace <span aria-hidden="true">↗</span></a></header>
+   <main id="showcase-main" className="sk4-main" ref={main} tabIndex={-1}>
    {gallery?<><section className="sk4-intro"><div><p className="sk4-kicker">DESIGN SHOWCASE · 01—05</p><h1>Good design<br/>does something.</h1></div><p>Try five working examples, from a seasonal produce catalogue to a print studio with its own press. Each is a fictional concept, not an AI-generated site or client project.</p></section>
    <div className="sk4-gallery">{examples.map((m,i)=><a key={m.id} href={exampleHref(m.id)} className="sk4-tile"><Artwork id={m.id}/><div><p className="sk4-kicker">0{i+1} / {m.sector}</p><h2>{m.name} <span aria-hidden="true">↗</span></h2><p>{m.tag}</p><strong>{m.task}</strong></div></a>)}</div>
    <section className="sk4-portfolio-banner" aria-labelledby="portfolio-heading"><div><p className="sk4-kicker">REAL PROJECT / SEPARATE FROM THE DEMOS</p><h2 id="portfolio-heading">ANSCONS</h2><p>A construction and interiors portfolio with a working parametric estimator.</p></div><a className="sk4-action" href={portfolioHref}>Read the case study <span aria-hidden="true">↗</span></a></section></>:null}
@@ -29,6 +29,6 @@ export default function Showcase({route,onApply}:{route:string;onApply:(style:st
    <section className="sk4-portfolio-banner"><div><h2>Have a project in mind?</h2><p>Plan a site, or scope a particular feature in Sitekind.</p></div><a className="sk4-action" href="#/overview">Start with your idea <span aria-hidden="true">↗</span></a></section></>:null}
    {!gallery&&!selected&&!portfolio?<section className="sk4-intro"><div><h1>Example not found.</h1><a className="sk4-action" href={showcaseHref}>Back to all examples</a></div></section>:null}
    </main>
-   <div className="sk4-end"><a href={showcaseHref}>Design showcase</a><a href="#/overview">Sitekind workspace</a></div>
+   <div className="sk4-end"><a href={showcaseHref}>Design showcase</a><a href="#/overview">Sitekind workspace</a><a href="#/privacy">Privacy</a><a href="#/terms">Terms</a><a href="#/feedback">Feedback</a></div>
  </div>;
 }

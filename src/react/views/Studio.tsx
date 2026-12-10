@@ -46,7 +46,7 @@ export default function Studio({project,d,update,edit}:WorkspaceProps) {
    <Field label="Target timeline" value={timeline} onChange={setTimeline}/>
    {scope===scopes[1]&&<p>{features.length?features.join(', '):'Select features in Scope or describe what you need above.'}</p>}
    <label className="check-line"><input type="checkbox" checked={include} onChange={e=>setInclude(e.target.checked)}/> Include project context and drafts</label>
-   <label className="check-line"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> I agree to prepare this request for sharing with the developer</label>
+   <p><a href="#/privacy">Review how enquiries are stored and shared.</a></p><label className="check-line"><input type="checkbox" checked={consent} onChange={e=>setConsent(e.target.checked)}/> I agree to prepare this request for sharing with the developer</label>
    <p className="notice">{capability==='online'?'Sending saves the enquiry to the private developer inbox. The optional brief contains your project name, description and page drafts.':capability==='loading'?'Checking online submission availability…':'Online lead delivery is not configured. The request downloads locally; nothing is sent.'}</p>
    {notice&&<p role="alert">{notice} Your form is still here. Retry when ready, or download a copy.</p>}
    {receipt&&<p role="status">Enquiry saved. Your reference is <strong>{receipt}</strong>.</p>}

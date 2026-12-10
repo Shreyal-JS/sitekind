@@ -1,3 +1,5 @@
+import ReviewPages,{ReviewLinks,reviewRoutes} from './ReviewPages';
+import {countMetric} from '../core/feedback.js';
 import {normalizeStructure,pageNames,structureReport} from '../engines/structure.js';
 import {lazy,Suspense,useEffect,useState,useRef} from 'react';
 import {initialContext} from '../engines/discovery.js';
@@ -30,6 +32,7 @@ export default function App(){
  const [hash,setHash]=useState(()=>window.location.hash);
  useEffect(()=>{const sync=()=>setHash(window.location.hash);addEventListener('hashchange',sync);return()=>removeEventListener('hashchange',sync)},[]);
  const [showcaseStyle,setShowcaseStyle]=useState('');
+ const metricRoute=useRef('');useEffect(()=>{const next=isShowcase(hash)?'showcase_opened':reviewRoutes.includes(hash)?'':'workspace_opened';if(next&&next!==metricRoute.current)countMetric(localStorage,next);metricRoute.current=next},[hash]);
  const openProject=(next:Project)=>{setProject(next);setPage(next.data.pages[0]||'Home');setView('Overview');};
  const d=project.data,ready=project.stage===3;const mainRef=useRef<HTMLElement>(null);const previousView=useRef(view);useEffect(()=>{if(previousView.current!==view){previousView.current=view;setNotice('');mainRef.current?.focus({preventScroll:true});window.scrollTo(0,0)}},[view]);
  useEffect(()=>{setSaved(persistence.save(project))},[project]);
@@ -39,14 +42,15 @@ export default function App(){
  }return {...p,data}});
  const edit=(k:string)=>String(d[k]??'');
  const changePage=(p:Page)=>setPage(p);
- const start=()=>{if(!d.description?.trim())return;setProject(p=>{const data={...initialContext(p.data),pages:p.data.pages.length?p.data.pages:['Home' as Page]} as ProjectData;return {...p,data,kit:engine.drafts(data),stage:3}});setView('Overview');setPage(d.pages[0]||'Home');window.scrollTo(0,0)};
+ const start=()=>{if(!d.description?.trim())return;countMetric(localStorage,'project_started');setProject(p=>{const data={...initialContext(p.data),pages:p.data.pages.length?p.data.pages:['Home' as Page]} as ProjectData;return {...p,data,kit:engine.drafts(data),stage:3}});setView('Overview');setPage(d.pages[0]||'Home');window.scrollTo(0,0)};
  const reset=()=>{if(confirm('Clear the current project in this browser?')){setProject(persistence.empty());setView('Overview');setPage('Home')}};
  const regenerate=()=>{if(confirm('Replace all current content drafts?')){setProject(p=>({...p,kit:engine.drafts(p.data)}));setNotice('Drafts refreshed. Review before publishing.')}};
- const exportProject=()=>download('sitekind-project.json',JSON.stringify({...project,design:engine.design(d),scope:engine.estimate(d),sitemap:structureReport(d)},null,2));
+ const exportProject=()=>{countMetric(localStorage,'project_exported');return download('sitekind-project.json',JSON.stringify({...project,design:engine.design(d),scope:engine.estimate(d),sitemap:structureReport(d)},null,2));};
  const selectedPage=d.pages.includes(page)?page:d.pages[0]||'Home';
  const setBlocks=(blocks:Block[])=>update('wireEdits',{...d.wireEdits,[selectedPage]:blocks});
  const copy=async(s:string)=>{try{await navigator.clipboard.writeText(s);setNotice('Copied to clipboard.')}catch{setNotice('Clipboard unavailable. Use a file export.')}};
  const workspaceProps:WorkspaceProps={project,d,update,edit,setView,selectedPage,setPage,changePage,setProject,setBlocks,copy,regenerate,mobile,setMobile};
+ if(reviewRoutes.includes(hash))return <ReviewPages key={hash} route={hash}/>;
  if(isShowcase(hash))return <Suspense fallback={<main><p role="status">Loading design showcase…</p></main>}><Showcase route={hash} onApply={style=>{update('style',style);setShowcaseStyle(style);setView(ready?'Design':'Overview')}}/></Suspense>;
  return <><a className="skip-link" href="#workspace-main" onClick={e=>{e.preventDefault();mainRef.current?.focus()}}>Skip to content</a><header className="topbar"><a href="#/overview" className="brand-link" aria-label="Sitekind home"><Brand/></a><span className="top-note">Independent website planning</span><div className="top-actions"><span className="save-state">{saved?'Saved locally':'Not saved'}</span><button className="quiet" onClick={reset}>New project</button>{ready&&<button onClick={exportProject}>Export <span aria-hidden="true">↗</span></button>}</div></header>
  <main id="workspace-main" ref={mainRef} tabIndex={-1}>{!ready?<div className="entry"><section className="entry-copy"><span className="eyebrow"><span className="status-dot"/> A FREE, LOCAL-FIRST WORKSPACE</span><h1>Make the idea<br/> <em>work.</em></h1><p className="lead">Everything before you build. Turn your website idea into a plan for content, design and functionality.</p><div className="idea-form"><Field label="What are you building?" value={edit('description')} onChange={v=>update('description',v)} placeholder="A rice farm selling to wholesalers, a portfolio for my design work…" multiline/><div className="form-bottom"><span>No account. No AI credits.</span><button disabled={!d.description?.trim()} onClick={start}>Start planning <span aria-hidden="true">→</span></button></div></div><p><a className="sk4-entry-link" href={showcaseHref}>Explore design showcase <span aria-hidden="true">↗</span></a></p>{showcaseStyle&&d.style===showcaseStyle&&<p role="status">Design direction selected: {showcaseStyle}.</p>}<details className="entry-details"><summary>Personalize your starting point <span>Optional</span></summary><div className="field-grid"><Field label="Project name" value={edit('name')} onChange={v=>update('name',v)}/><Choice data={d} k="visitorRole" label="Your role" options={roles} update={update}/><Choice data={d} k="industry" label="Industry" options={Object.keys(niches)} update={update}/><Choice data={d} k="goal" label="Main objective" options={goalOptions} update={update}/></div></details><ProjectLibrary project={project} onOpen={openProject}/></section><BlueprintArt/><section className="entry-foot"><span>01 &nbsp; Discover</span><span>02 &nbsp; Plan</span><span>03 &nbsp; Build your way</span></section></div>:<div className="workspace"><aside><div className="project-label"><span className="eyebrow">YOUR WORKSPACE</span><strong>{d.name}</strong><small>Local project</small></div><nav aria-label="Workspace sections">{views.map((v,i)=><button key={v} aria-current={view===v?'page':undefined} className={view===v?'nav-item active':'nav-item'} onClick={()=>{setView(v);setNotice('')}}><span>{String(i+1).padStart(2,'0')}</span>{v}<span className="nav-arrow">↗</span></button>)}</nav><div className="aside-foot">Free to plan.<br/>Build independently or with a developer.</div></aside><section className="work-main">
@@ -60,5 +64,5 @@ export default function App(){
  {view==='Handover'&&<Handover {...workspaceProps}/>} 
  {view==='Studio'&&<Studio {...workspaceProps}/>} 
  {view==='Research'&&<Research {...workspaceProps}/>} 
- </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><a className="sk4-footer-link" href={showcaseHref}>Design showcase</a></footer></>
+ </section></div>}</main><footer><Brand/><span>Free tools. Your ideas stay yours.</span><a className="sk4-footer-link" href={showcaseHref}>Design showcase</a><ReviewLinks/></footer></>
 }

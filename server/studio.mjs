@@ -77,6 +77,7 @@ function transport(env,fetcher) {
 /** Pass env secrets from the server only. Fake send and clock are injectable for tests. */
 export function createStudio({env=process.env,fetcher=fetch,send,clock=Date.now}={}) {
   const enabled=env.SITEKIND_STUDIO_ENABLED==='yes';
+  const feedbackEnabled=enabled&&env.SITEKIND_FEEDBACK_ENABLED==='yes';
   const insecure=env.SITEKIND_STUDIO_LOCAL_HTTP==='yes';
   const origin=env.SITEKIND_STUDIO_ORIGIN;
   const hash=env.SITEKIND_STUDIO_ADMIN_HASH;
@@ -95,6 +96,7 @@ export function createStudio({env=process.env,fetcher=fetch,send,clock=Date.now}
       CREATE TABLE IF NOT EXISTS studio_leads(id TEXT PRIMARY KEY, request_id TEXT NOT NULL UNIQUE, signature TEXT NOT NULL, created INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','in_review','closed')), payload TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS studio_sessions(key TEXT PRIMARY KEY, expiry INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS studio_outbox(lead_id TEXT PRIMARY KEY REFERENCES studio_leads(id) ON DELETE CASCADE, state TEXT NOT NULL CHECK(state IN ('pending','sending','sent','failed')), attempts INTEGER NOT NULL DEFAULT 0, due INTEGER NOT NULL, sent INTEGER);
+      CREATE TABLE IF NOT EXISTS studio_feedback(id TEXT PRIMARY KEY, created INTEGER NOT NULL, category TEXT NOT NULL, rating INTEGER NOT NULL, message TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS studio_leads_status_created ON studio_leads(status,created DESC);`);
   }
   const remote = req => String(req.socket.remoteAddress||'unknown');
@@ -137,7 +139,7 @@ export function createStudio({env=process.env,fetcher=fetch,send,clock=Date.now}
     if(!url.pathname.startsWith('/api/studio/')) return false;
     const path=url.pathname.slice(11),method=req.method;
     try {
-      if(method==='GET'&&path==='/capabilities') {response(res,200,{enabled,notifications:!!email});return true;}
+      if(method==='GET'&&path==='/capabilities') {response(res,200,{enabled,notifications:!!email,feedback:feedbackEnabled});return true;}
       if(!enabled) throw new StudioError(503,'Online enquiries are not configured.');
       if(method!=='GET'&&method!=='HEAD') allowOrigin(req);
       if(method==='POST'&&path==='/enquiries') {
@@ -157,6 +159,27 @@ export function createStudio({env=process.env,fetcher=fetch,send,clock=Date.now}
           db.exec('COMMIT');
         } catch (err) {db.exec('ROLLBACK');throw err;}
         response(res,201,{id,saved:true}); return true;
+      }
+      if(method==='POST'&&path==='/feedback'){
+        if(!feedbackEnabled)throw new StudioError(503,'Feedback is not configured.');
+        consumeSubmit(remote(req),clock());
+        const input=await readJSON(req);
+        if(!object(input)||input.consent!==true||!['Suggestion','Bug','Accessibility','Other'].includes(input.category)||!Number.isInteger(input.rating)||input.rating<1||input.rating>5)throw bad('Check feedback and consent.');
+        const message=field(input.message,2000,'feedback message',false),id=randomUUID();
+        if(db.prepare('SELECT COUNT(*) AS n FROM studio_feedback').get().n>=5000)throw new StudioError(429,'Feedback inbox is full.');
+        db.prepare('INSERT INTO studio_feedback VALUES (?,?,?,?,?)').run(id,clock(),input.category,input.rating,message);
+        response(res,201,{id,saved:true});return true;
+      }
+      if(method==='GET'&&path==='/feedback'){
+        authenticate(req);const offset=Number(url.searchParams.get('offset')||'0');
+        if(!Number.isInteger(offset)||offset<0||offset>5000)throw bad('Invalid offset.');
+        const rows=db.prepare('SELECT id,created,category,rating,message FROM studio_feedback ORDER BY created DESC,rowid DESC LIMIT 26 OFFSET ?').all(offset);
+        response(res,200,{feedback:rows.slice(0,25),next:rows.length>25?offset+25:null});return true;
+      }
+      if(method==='DELETE'&&/^\/feedback\/[^/]+$/.test(path)){
+        authenticate(req);const id=path.slice(10);if(!validID(id))throw bad('Invalid feedback reference.');
+        if(!db.prepare('DELETE FROM studio_feedback WHERE id=?').run(id).changes)throw new StudioError(404,'Feedback not found.');
+        response(res,200,{deleted:true});return true;
       }
       if(method==='POST'&&path==='/login') {
         consumeLogin(remote(req),clock());
