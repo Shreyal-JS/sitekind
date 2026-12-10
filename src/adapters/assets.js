@@ -22,8 +22,8 @@ export function normalizeCommons(page,kind){
 }
 export async function searchOtherAssets(provider,kind,query,filter,page,signal){
  if(provider==='Wikimedia Commons'){
- const u=new URL('https://commons.wikimedia.org/w/api.php');u.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:query+' filetype:'+kind,gsrnamespace:'6',gsrlimit:'12',gsroffset:String((page-1)*12),prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'400',format:'json',origin:'*'});
- const r=await fetch(u,{signal,credentials:'omit'});if(!r.ok)throw Error('Commons HTTP '+r.status);const j=await r.json();if(j.error)throw Error('Commons query failed');const assets=Object.values(j.query?.pages||{}).map(p=>normalizeCommons(p,kind)).filter(x=>x&&(filter==='all'||(filter==='public'?['cc0','pdm']:['cc0','pdm','by','by-sa']).includes(x.license)));return {assets,hasMore:!!j.continue&&page<20}
+ const u=new URL('https://commons.wikimedia.org/w/api.php');u.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:query+' filetype:'+(kind==='image'?'bitmap':kind),gsrnamespace:'6',gsrlimit:'12',gsroffset:String((page-1)*12),prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'400',format:'json',origin:'*'});
+ const r=await fetch(u,{signal,credentials:'omit'});if(r.status===429)throw Error('Commons search limit reached. Try again later.');if(!r.ok)throw Error('Commons HTTP '+r.status);const j=await r.json();if(j.error)throw Error('Commons query failed');const assets=Object.values(j.query?.pages||{}).map(p=>normalizeCommons(p,kind)).filter(x=>x&&(filter==='all'||(filter==='public'?['cc0','pdm']:['cc0','pdm','by','by-sa']).includes(x.license)));return {assets,hasMore:!!j.continue&&page<20}
  }
  if(provider==='Pexels'){if(filter==='public')throw Error('Pexels uses its own license, not public domain. Change the license filter.');const u='/api/stock?'+new URLSearchParams({kind,query,page:String(page)});const r=await fetch(u,{signal});if(!r.ok){let j;try{j=await r.json()}catch{}throw Error(j?.error||'Pexels requires the configured local gateway.')}return r.json()}
  throw Error('Unsupported provider');

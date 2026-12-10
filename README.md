@@ -1,7 +1,26 @@
 # Sitekind
-A dependency-free website content planning prototype. Open index.html or serve with `python -m http.server 8000`. Deploy on any static host, including GitHub Pages.
 
-Features: industry-dependent questionnaire, editable page drafts, SEO metadata, media search links, local persistence, Markdown and JSON exports. No API credentials needed. Drafts are deterministic templates, not AI-generated prose. Media links lead to external searches; no assets are fetched or license-verified. The motion sample is inline SVG. No backend, authentication, or cloud sync. Review all content before publishing.
+Sitekind is a local-first planning workspace for website copy, layout, features
+and AI handover. It does not publish or generate a finished website.
+
+## Run the Section 9 review build
+
+Use Node.js 22.13+ and run:
+
+```sh
+npm ci
+npm run dev
+```
+
+To review the built app, run `npm run build` and `npm run preview`.
+The optional SQLite Studio, private owner dashboard, email and website research
+configuration are documented in [the Phase 3 setup guide](docs/section-9-phase-3.md).
+They start disabled without configuration. The release is not deployed.
+
+## Historical notes
+
+The sections below describe earlier prototypes and decisions. Ignore older
+launch commands and integration status when reviewing the current build.
 
 ## Design studio (v0.2)
 After generating a content kit, open Design studio for industry/goal/personality-based style suggestions, alternative design direction, color roles, optional local logo color extraction, contrast estimates, typography and motion guidance, and page-specific desktop/mobile placeholder wireframes. Export the design brief separately or with the content kit. No finished site is generated. Recommendations use local heuristics, not AI; logo extraction is approximate and only derived hex colors are stored. Wireframes are schematic, not style-specific finished layouts.

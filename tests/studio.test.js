@@ -1,0 +1,113 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {once} from 'node:events';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {join} from 'node:path';
+import {tmpdir} from 'node:os';
+import {randomUUID} from 'node:crypto';
+import {createStudio} from '../server/studio.mjs';
+import {hashStudioPassword} from '../server/studio-auth.mjs';
+
+const password='only for test use, not a real secret';
+const hash=await hashStudioPassword(password);
+const origin='http://127.0.0.1:4173';
+async function fixture(t, options={}) {
+ const env={SITEKIND_STUDIO_ENABLED:'yes',SITEKIND_STUDIO_LOCAL_HTTP:'yes',SITEKIND_STUDIO_ORIGIN:origin,SITEKIND_STUDIO_ADMIN_HASH:hash,SITEKIND_DB_PATH:':memory:',...options.env};
+ const studio=createStudio({...options,env});
+ const http=createServer(async(req,res)=>{
+  if(!await studio.handle(req,res,new URL(req.url,'http://127.0.0.1'))){res.statusCode=404;res.end()}
+ });
+ http.listen(0,'127.0.0.1');
+ await once(http,'listening');
+ t.after(async()=>{await new Promise(resolve=>http.close(resolve));studio.close()});
+ const call=async(path,{method='GET',cookie,body,source=origin}={})=>{
+  const headers={Origin:source};
+  if(body!==undefined)headers['Content-Type']='application/json';
+  if(cookie)headers.Cookie=cookie;
+  const response=await fetch('http://127.0.0.1:'+http.address().port+'/api/studio'+path,{method,headers,body:body===undefined?undefined:JSON.stringify(body)});
+  return {status:response.status,headers:response.headers,body:await response.json()};
+ };
+ return {studio,call};
+}
+const lead=(overrides={})=>({requestId:randomUUID(),name:'Test User',email:'test@example.invalid',scope:'Full website',consent:true,requirements:'Make a clear landing page',...overrides});
+async function login(call){
+ const r=await call('/login',{method:'POST',body:{password}});
+ assert.equal(r.status,200);
+ const value=r.headers.get('set-cookie');
+ assert.match(value,/HttpOnly/);assert.match(value,/SameSite=Strict/);assert.match(value,/Path=\/api\/studio/);
+ return value.split(';')[0];
+}
+
+test('consented website and feature enquiries are persisted privately, filtered, and updated by an owner',async t=>{
+ const {call}=await fixture(t);
+ assert.equal((await call('/capabilities')).body.enabled,true);
+ assert.equal((await call('/leads')).status,401);
+ const r=await call('/enquiries',{method:'POST',body:lead({includeBrief:false,brief:{private:'not included'}})});
+ assert.equal(r.status,201);assert.equal(r.body.saved,true);
+ const f=await call('/enquiries',{method:'POST',body:lead({scope:'Selected features only',requirements:'',features:['Dashboard'],includeBrief:true,brief:{project:'Demo brief',description:'Example',drafts:{Home:'Testing only'}}})});
+ assert.equal(f.status,201);
+ assert.equal((await call('/leads/'+f.body.id,{method:'PATCH',body:{status:'closed'}})).status,401);
+ assert.equal((await call('/login',{method:'POST',body:{password:'wrong password'}})).status,401);
+ const cookie=await login(call);
+ const rows=await call('/leads',{cookie});
+ assert.equal(rows.headers.get('cache-control'),'no-store');
+ assert.equal(rows.body.leads.length,2);
+ assert.equal(rows.body.leads.find(x=>x.id===r.body.id).brief,null);
+ assert.equal(rows.body.leads.find(x=>x.id===f.body.id).brief.drafts.Home,'Testing only');
+ assert.equal((await call('/leads/'+f.body.id,{method:'PATCH',cookie,body:{status:'closed'}})).status,200);
+ assert.equal((await call('/leads?status=closed',{cookie})).body.leads[0].id,f.body.id);
+ assert.equal((await call('/logout',{method:'POST',cookie})).status,200);
+ assert.equal((await call('/leads',{cookie})).status,401);
+});
+
+test('invalid input, wrong-origin attempts and duplicate references never create extra leads',async t=>{
+ const {call}=await fixture(t);
+ assert.equal((await call('/enquiries',{method:'POST',body:lead({consent:false})})).status,400);
+ assert.equal((await call('/enquiries',{method:'POST',body:lead({scope:'Selected features only',requirements:'',features:[]})})).status,400);
+ assert.equal((await call('/login',{method:'POST',source:'https://elsewhere.invalid',body:{password}})).status,403);
+ const request=lead();
+ const submitted=await call('/enquiries',{method:'POST',body:request});
+ const retry=await call('/enquiries',{method:'POST',body:request});
+ assert.equal(retry.status,200);assert.equal(retry.body.id,submitted.body.id);
+ assert.equal((await call('/enquiries',{method:'POST',body:{...request,name:'Changed'}})).status,409);
+ const cookie=await login(call);
+ assert.equal((await call('/leads',{cookie})).body.leads.length,1);
+});
+
+test('outbox retries without changing the saved lead and displays provider acceptance accurately',async t=>{
+ let now=Date.UTC(2026,0,1);
+ const calls=[], {call,studio}=await fixture(t,{clock:()=>now,send:async message=>{calls.push(message);if(calls.length===1)throw Error('provider unavailable')}});
+ const saved=await call('/enquiries',{method:'POST',body:lead()});
+ assert.equal(saved.status,201);
+ const cookie=await login(call);
+ await studio.processOutbox();
+ assert.equal(calls.length,1);
+ assert.deepEqual(calls[0],{id:saved.body.id,scope:'Full website'});
+ assert.equal((await call('/leads',{cookie})).body.leads[0].notification,'pending');
+ now+=61000;
+ await studio.processOutbox();
+ await studio.processOutbox();
+ assert.equal(calls.length,2);
+ assert.equal((await call('/leads',{cookie})).body.leads[0].notification,'sent');
+ now+=9*3600000;
+ assert.equal((await call('/session',{cookie})).status,401);
+});
+
+test('notifications default to disabled and enabling Studio without owner configuration fails closed',async t=>{
+ const {call}=await fixture(t,{env:{SITEKIND_STUDIO_ENABLED:'no'}});
+ assert.deepEqual((await call('/capabilities')).body,{enabled:false,notifications:false});
+ assert.equal((await call('/enquiries',{method:'POST',body:lead()})).status,503);
+ assert.throws(()=>createStudio({env:{SITEKIND_STUDIO_ENABLED:'yes'}}),/ADMIN_HASH/);
+});
+
+test('SQLite persists across server restart', async t=>{
+ const dir=await mkdtemp(join(tmpdir(),'sitekind-studio-test-'));
+ t.after(()=>rm(dir,{recursive:true,force:true}));
+ const db=join(dir,'studio.sqlite');
+ const {call}=await fixture(t,{env:{SITEKIND_DB_PATH:db}});
+ const res=await call('/enquiries',{method:'POST',body:lead()});
+ const reopened=await fixture(t,{env:{SITEKIND_DB_PATH:db}});
+ const cookie=await login(reopened.call);
+ assert.equal((await reopened.call('/leads',{cookie})).body.leads[0].id,res.body.id);
+});

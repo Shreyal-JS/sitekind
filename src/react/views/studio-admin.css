@@ -1,0 +1,4 @@
+.studio-admin{width:min(100%,56rem);padding:clamp(1rem,5vw,3rem);margin:0 auto}
+.studio-admin>.sheet{margin:1rem 0}
+.studio-admin .studio-lead{overflow-wrap:anywhere}
+.studio-admin .studio-lines{white-space:pre-wrap}
