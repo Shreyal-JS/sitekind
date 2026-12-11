@@ -1,3 +1,7 @@
+import ProjectReview from '../ProjectReview';
+import {planPage,auditCopy} from '../../engines/content.js';
+import {createBlueprint} from '../../engines/blueprint.js';
+import type {ContentPlan,View} from '../types';
 import {useEffect,useRef,useState} from 'react';
 import {Heading,Field} from '../components';
 import {engine,download} from '../engines';
@@ -21,7 +25,8 @@ function EvidenceCard({record,label,changed,onRemove}:{record:Evidence;label:str
  </details>
  <p className="muted">{limits}</p><button type="button" className="quiet" onClick={onRemove}>Remove {label.toLowerCase()} snapshot</button></article>;
 }
-export default function Research({d,edit,update,project,setProject}:WorkspaceProps){
+export default function Research({d,edit,update,project,setProject,setView,setPage,selectedPage}:WorkspaceProps){
+ const content:ContentPlan=planPage(d,selectedPage);const claims:string[]=auditCopy(project.kit[selectedPage]||'',d);const decisions=createBlueprint(d,project.kit).decisions as {label:string;view:string}[];
  const evidence=sanitizeResearchEvidence(d.researchEvidence);
  const {existing:left,competitor:right}=evidence;
  const [hosts,setHosts]=useState<string[]>([]),[first,setFirst]=useState(left?.source||''),[second,setSecond]=useState(right?.source||''),[busy,setBusy]=useState(false),[error,setError]=useState(''),[replaceNotice,setReplaceNotice]=useState('');
@@ -63,7 +68,7 @@ export default function Research({d,edit,update,project,setProject}:WorkspacePro
  };
  const report=()=>download('sitekind-research.json',JSON.stringify({pages:d.pages,competitors:d.competitors,notes:d.competitorNotes,references:d.references,languages:d.languages,technicalNeeds:d.technicalNeeds,notice:RESEARCH_EVIDENCE_NOTICE,evidence,readiness:engine.readiness(d,project.kit)},null,2));
  return <><Heading eyebrow="09 / RESEARCH" title="Ground your decisions.">Compare evidence from public pages or keep manual references. Automated analysis does not copy pages into your drafts.</Heading>
- <section className="sheet"><h2>Compare public website pages</h2><p>Analyze one static page per URL. Only approved hosts are allowed; no login, scripts, redirects, or scraping of subpages.</p>
+ <ProjectReview data={d} drafts={project.kit} open={(view,page)=>{if(page)setPage(page);setView(view==='Overview'?'Content':view)}}/><details className="sheet"><summary>Content and project review</summary><h3>Content gaps · {selectedPage}</h3>{content.missing.length?content.missing.map(m=><p key={m.key}>{m.label}</p>):<p>No gaps detected by the local checklist.</p>}<h3>Claim review</h3>{claims.length?claims.map(f=><p key={f}>{f}</p>):<p>No supported-pattern warnings detected. Not fact verification.</p>}<h3>Unresolved project decisions</h3>{decisions.map(item=><p key={item.label}>{item.label} <button className="quiet" onClick={()=>setView((item.view==='Overview'?'Content':item.view) as View)}>Review</button></p>)}<button className="quiet" onClick={()=>setView('Content')}>Edit project details</button></details><section className="sheet"><h2>Compare public website pages</h2><p>Analyze one static page per URL. Only approved hosts are allowed; no login, scripts, redirects, or scraping of subpages.</p>
  {hosts.length?<><p>Allowed hosts: {hosts.join(', ')}</p><Field label="Existing website public URL" value={first} onChange={setFirst}/><button disabled={busy||!first.trim()} onClick={()=>void inspect(first,'existing')}>Analyze existing page</button><Field label="Competitor public URL" value={second} onChange={setSecond}/><button disabled={busy||!second.trim()} onClick={()=>void inspect(second,'competitor')}>Analyze competitor page</button></>:<p className="notice">Live website analysis needs a configured gateway and approved host list. Saved snapshots, manual notes and export still work.</p>}
  {busy&&<p role="status">Checking the public page…</p>}{replaceNotice&&<p role="status">{replaceNotice}</p>}{error&&<p role="alert">{error}</p>}
  </section>

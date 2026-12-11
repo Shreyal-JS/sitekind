@@ -11,6 +11,13 @@ export const entryExamples=[
  {label:'Boat repair business',description:'I repair boats in Mumbai and want local boat owners to request a repair estimate.'},
  {label:'Developer portfolio',description:'I am a frontend developer building a portfolio to show my projects and get freelance enquiries.'},
  {label:'Specialty food supplier',description:'I sell single-origin raw honey to restaurant chefs and want an easy way to discuss wholesale orders.'},
+ {label:'Dental clinic',description:'I run a dental clinic and want patients to book appointments and review available treatments.'},
+ {label:'Architecture studio',description:'An architecture studio showcasing residential projects and interior design services.'},
+ {label:'Online clothing store',description:'I sell handmade clothing online and need a product collection with checkout.'},
+ {label:'Music teacher',description:'I teach guitar to beginners and want a website for lessons and online bookings.'},
+ {label:'Independent café',description:'A cafe serving coffee and seasonal pastries with a menu and location information.'},
+ {label:'Software product',description:'A SaaS product helping small businesses manage inventory and track orders.'},
+ {label:'Animal rescue',description:'An animal rescue organization sharing adoption information and volunteer opportunities.'},
 ];
 function visitorRoute(role){
  const key=clarified(role).toLowerCase();

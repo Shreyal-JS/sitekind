@@ -62,8 +62,8 @@ export default function ContextualWriting({data,page,onApply,onProjectId}:{data:
    if(request.current===controller){request.current=null;setBusy(false);}
   }
  }
- return <details className="sheet" onToggle={e=>{if(e.currentTarget.open&&status==='idle')void checkCapability();}}>
-  <summary>Optional AI writing</summary>
+ return <details className="sheet ai-writing-panel" onToggle={e=>{if(e.currentTarget.open&&status==='idle')void checkCapability();}}>
+  <summary><span className="ai-writing-title">AI writing <small>Groq · Review before applying</small></span></summary>
   <p>Ask Groq for a draft of <strong>{page}</strong>, including a headline, sections, an action and search metadata. You decide whether to apply it.</p>
   {status==='checking'&&<p role="status">Checking AI writing availability…</p>}
   {status==='offline'&&<p role="status">The local gateway isn’t running or can’t be reached. Your local copy and preview still work.</p>}

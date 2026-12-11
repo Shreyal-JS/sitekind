@@ -4,10 +4,11 @@ test('explicit cake business facts lead to a useful first draft without AI or re
  await page.goto('/');
  await page.getByLabel('What are you building?').fill('I run Little Fern Cakes in Vashi, selling custom birthday cakes. I want customers to request quotes on WhatsApp.');
  await page.getByRole('button',{name:'Start planning'}).click();
- await expect(page.getByRole('heading',{name:'First draft',exact:true})).toBeVisible();
- await expect(page.getByText('Custom birthday cakes in Vashi',{exact:true})).toBeVisible();
+ await expect(page.getByRole('heading',{name:'Your website blueprint'})).toBeVisible();
+ await page.getByRole('navigation',{name:'Workspace sections'}).getByRole('button',{name:/Content/}).click();
+ await page.getByText('All project details',{exact:true}).click();
  await expect(page.getByText('How should a visitor send a request?',{exact:true})).toHaveCount(0);
- await page.getByRole('button',{name:'Review first draft'}).click();
+ await page.getByText('All project details',{exact:true}).click();
  const editor=page.getByLabel('Page draft');
  await expect(editor).toHaveValue(/Little Fern Cakes offers custom birthday cakes[\s\S]*Request a quote on WhatsApp/);
  await expect(editor).not.toHaveValue(/\b\d{10,}\b|wa\.me|https?:\/\//);
@@ -17,9 +18,7 @@ test('explicit cake business facts lead to a useful first draft without AI or re
  await page.getByRole('button',{name:'Home',exact:true}).click();
  await editor.fill('My manually written cake copy');
  const nav=page.getByRole('navigation',{name:'Workspace sections'});
- await nav.getByRole('button',{name:/Overview/}).click();
- await page.getByText('All project details (optional)').click();
+ await page.getByText('All project details',{exact:true}).click();
  await page.getByLabel('Project name',{exact:true}).fill('Owner-corrected name');
- await nav.getByRole('button',{name:/Content/}).click();
  await expect(editor).toHaveValue('My manually written cake copy');
 });

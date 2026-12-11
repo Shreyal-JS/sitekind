@@ -1,3 +1,5 @@
+import {planPage} from '../../engines/content.js';
+import type {ContentPlan} from '../types';
 import ProviderLab from '../ProviderLab';
 import {useEffect,useRef,useState} from 'react';
 import {assetQuery,mediaSearch,assetManifest,reportUnsplashUse,sectionAssetQuery} from '../../adapters/assets.js';
@@ -83,7 +85,7 @@ export default function Media({d,update,copy,selectedPage,project,setProject}:Wo
  };
  const editGenerated=(id:string,change:Partial<GeneratedAsset>)=>update('generatedAssets',generated.map(a=>a.id===id?{...a,...change}:a));
  const applySuggestion=()=>{setLabel('Images');setQuery(sectionAssetQuery(d,pageFor,activeSection));};
- return <><Heading eyebrow="05 / ASSETS" title="Find the right material.">Find media for a page or section and save the sources with your plan.</Heading>
+ return <><Heading eyebrow="05 / ASSETS" title="Find the right material.">Find media for a page or section and save the sources with your plan.</Heading><details className="sheet"><summary>Media direction and content topics</summary>{d.pages.map(p=>{const plan:ContentPlan=planPage(d,p);return <div key={p}><h3>{p}</h3><p>{plan.media}</p>{plan.topics.map(t=><p key={t}>{t}</p>)}</div>})}</details>
  <div className="sheet asset-search">
   <div className="field-grid">
    <Select label="Search for page" value={pageFor} options={d.pages} onChange={v=>{setPlacementPage(v);setPlacementSection('')}}/>

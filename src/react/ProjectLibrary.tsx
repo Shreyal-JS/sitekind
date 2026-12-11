@@ -3,7 +3,7 @@ import {createCopy,deleteCopy,getCopies,parseBackup} from '../core/projectLibrar
 import {download} from './engines';
 import type {Project} from './types';
 
-export default function ProjectLibrary({project,onOpen}:{project:Project;onOpen:(p:Project)=>void}){
+export default function ProjectLibrary({project,onOpen,header=false}:{project:Project;onOpen:(p:Project)=>void;header?:boolean}){
  const [rows,setRows]=useState(()=>getCopies(localStorage));
  const [label,setLabel]=useState('');
  const [message,setMessage]=useState('');
@@ -34,11 +34,11 @@ export default function ProjectLibrary({project,onOpen}:{project:Project;onOpen:
    }
    onOpen(next);refresh();setMessage('Saved copy opened.');
  };
- return <details className="sheet"><summary>Project versions and copies</summary>
+ return <details className={header?'header-library':'sheet'}><summary>{header?'Saved projects':'Project versions and copies'}</summary><div className={header?'library-popover':'library-content'}>
    <p>These copies are local to this browser. Download JSON before clearing browser data.</p>
    {project.stage===3&&<><label className="field"><span>Version or copy name</span><input maxLength={80} value={label} onChange={e=>setLabel(e.target.value)}/></label><div className="actions"><button onClick={()=>save('version')}>Save version</button><button className="quiet" onClick={()=>save('duplicate')}>Duplicate project</button></div></>}
    <label className="field"><span>Import project JSON as a copy</span><input type="file" accept=".json,application/json" onChange={e=>{const file=e.currentTarget.files?.[0];e.currentTarget.value='';if(file)void importCopy(file);}}/></label>
    {message&&<p role="status">{message}</p>}
    {!rows.length?<p>No saved copies yet.</p>:<ul>{rows.map(row=><li key={row.id}><p><strong>{row.label}</strong> · {row.kind||'version'} · {new Date(row.created).toLocaleString()}</p><div className="actions"><button className="quiet" aria-label={'Open '+row.label} onClick={()=>open(row)}>Open</button><button className="quiet" aria-label={'Download '+row.label} onClick={()=>download('sitekind-project-copy.json',JSON.stringify(row.project,null,2))}>Download JSON</button><button className="quiet" aria-label={'Remove '+row.label} onClick={()=>{if(confirm('Remove this saved copy?')){if(deleteCopy(localStorage,row.id)){refresh();setMessage('Copy removed.');}else setMessage('Could not remove the copy.');}}}>Remove</button></div></li>)}</ul>}
- </details>;
+ </div></details>;
 }

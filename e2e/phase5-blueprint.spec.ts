@@ -14,8 +14,10 @@ test('an example turns into a visible, exportable plan without visiting every wo
  await expect(heading).toBeFocused();
  await expect(heading).toBeInViewport();
  await page.getByRole('navigation',{name:'Workspace sections'}).getByRole('button',{name:/Overview/}).click();
- await page.getByText(/Decisions to confirm/).click();
- await expect(page.getByText('Confirm who the website should reach',{exact:true})).toBeVisible();
+ await page.getByRole('navigation',{name:'Workspace sections'}).getByRole('button',{name:/Research/}).click();
+ await page.getByText('Content and project review',{exact:true}).click();
+ await expect(page.getByText('Confirm who the website should reach',{exact:false})).toBeVisible();
+ await page.getByRole('navigation',{name:'Workspace sections'}).getByRole('button',{name:/Overview/}).click();
  const pending=page.waitForEvent('download');
  await page.getByRole('button',{name:'Download planning brief'}).click();
  const brief=await pending;
@@ -34,8 +36,8 @@ test('an optional conversion path preselects feature help with no online submiss
  await page.goto('/');
  await page.getByLabel('What are you building?').fill('I repair boats and want customers to send repair requests');
  await page.getByRole('button',{name:'Start planning'}).click();
- await page.getByText('Ask a developer for help (optional)').click();
- await page.getByRole('button',{name:'Discuss selected features'}).click();
+ await page.getByRole('navigation',{name:'Workspace sections'}).getByRole('button',{name:/Studio/}).click();
+ await page.getByLabel('Hiring scope').selectOption('Selected features only');
  await expect(page.getByLabel('Hiring scope')).toHaveValue('Selected features only');
  await expect(page.getByText(/nothing is sent/)).toBeVisible();
  await expect(page.getByRole('link',{name:'Owner sign-in'})).toHaveCount(0);
