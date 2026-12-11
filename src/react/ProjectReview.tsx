@@ -12,7 +12,7 @@ export default function ProjectReview({data,drafts,open}:{data:ProjectData;draft
    <summary>Check brand, content and readiness ({report.issues.length} to review)</summary>
    <p>{report.scope}</p><p>{report.architecture}</p>
    <label className="field"><span>Check category</span><select aria-label="Check category" value={area} onChange={e=>setArea(e.target.value)}>{areas.map(a=><option key={a}>{a}</option>)}</select></label>
-   {!!visible.length?<ul>{visible.map((i,n)=><li key={n}><p><strong>{i.severity} · {i.area}{i.page?' / '+i.page:''}</strong> {i.text}</p><button className="quiet" onClick={()=>open(i.area as View,i.page)}>Review in {i.area}</button></li>)}</ul>:<p>No findings in this category.</p>}
+   {!!visible.length?<ul>{visible.map((i,n)=><li key={n}><p><strong>{i.severity} · {i.area}{i.page?' / '+i.page:''}</strong> {i.text}</p><button className="quiet" onClick={()=>open(i.area as View,i.page)}>Review in {i.area==='Overview'?'Content':i.area}</button></li>)}</ul>:<p>No findings in this category.</p>}
    <details><summary>Color contrast measurements</summary><ul>{report.pairs.map(r=><li key={r.label}>{r.label}: {r.ratio.toFixed(2)}:1 {r.meetsTarget?'meets target':'below target'}</li>)}</ul></details>
    <button className="quiet" onClick={()=>download('sitekind-brief-review.json',JSON.stringify(report,null,2))}>Download brief review</button>
  </details>;

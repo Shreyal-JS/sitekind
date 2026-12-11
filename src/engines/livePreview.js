@@ -19,12 +19,15 @@ export function livePreview(data){
  const goal=data.confirmed_goal?data.goal:!noGoal.test(idea)&&/\b(?:book|appointment|reservation|schedule)\w*\b/i.test(idea)?'Get bookings':/\b(?:portfolio|showcase|case studies)\b/i.test(idea)?'Build credibility':/\b(?:store|checkout|e-?commerce|buy online|sell|shop)\b/i.test(idea)?'Sell products':matches.goal?.value||'Generate enquiries';
  const mode=goal==='Get bookings'?'booking':goal==='Sell products'?'shop':goal==='Build credibility'?'portfolio':goal==='Educate visitors'?'learning':'service';
  const options={booking:['Home','Services','Booking','Contact'],shop:['Home','Collection','About','Contact'],portfolio:['Home','Projects','About','Contact'],learning:['Home','Resources','About','Contact'],service:['Home','Services','About','Contact']};
- const pages=options[mode]||options.service;
+ const pages=[...(options[mode]||options.service)];
+ const extras=[['Gallery',/\b(?:gallery|photo gallery|photographs)\b/i],['Blog',/\b(?:blog|articles|news updates)\b/i],['FAQ',/\b(?:faq|frequently asked questions)\b/i],['Pricing',/\b(?:pricing|price list|pricing plans)\b/i],['Account',/\b(?:customer accounts?|member portal|login|sign in)\b/i],['Menu',/\b(?:menu|food menu)\b/i]];
+ for(const [label,re] of extras){const hit=idea.match(re);if(hit&&!/\b(?:no|without|remove|don't need|do not need)\s+(?:an?\s+|the\s+)?$/i.test(idea.slice(Math.max(0,hit.index-40),hit.index))&&!pages.includes(label))pages.splice(pages.length-1,0,label)}
  const name=clean(data.name)&&data.name!=='Untitled project'?clean(data.name):facts.name||'Your brand';
  const offer=clean(data.offer)||statedOffer(idea)||facts.offer||'';
  const context={...data,industry,goal,name:name==='Your brand'?'':name,offer,pages:['Home','About','Products / Services','Contact'],contextualCopy:{}};
  const design=designPlan(context),local=planPage(context,'Home');
  const headline=offer?short(offer[0].toUpperCase()+offer.slice(1),100):idea?short(idea.replace(/^(?:I|We)\s+(?:want to build|need|am building)\s+/i,''),105):'Your next website starts here.';
  const sections={booking:['Services','Booking options','Contact'],shop:['Collection','Product details','Ordering'],portfolio:['Selected work','Approach','Get in touch'],learning:['Resources','Learning topics','Contact'],service:['What we do','Our approach','Get in touch']}[mode];
- return {idea,industry,goal,mode,name,offer,headline,pages,sections,design,action:local.cta,location:clean(data.location)||facts.location||'',hasIdea:!!idea};
+ const additions=pages.filter(p=>!options[mode].includes(p));
+ return {additions,idea,industry,goal,mode,name,offer,headline,pages,sections,design,action:local.cta,location:clean(data.location)||facts.location||'',hasIdea:!!idea};
 }

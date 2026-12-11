@@ -32,10 +32,10 @@ export function createBlueprint(data,drafts){
  const features=featurePlan(data);
  const assets=assetManifest(data);
  const decisions=[
-   !clarified(data.name)||data.name==='Untitled project'?{label:'Name the project',view:'Overview'}:null,
-   !clarified(data.audience)?{label:'Confirm who the website should reach',view:'Overview'}:null,
-   !clarified(data.offer)?{label:'Confirm the main product or service',view:'Overview'}:null,
-   !clarified(data.contact)?{label:'Confirm where enquiries or requests should go',view:'Overview'}:null,
+   !clarified(data.name)||data.name==='Untitled project'?{label:'Name the project',view:'Content'}:null,
+   !clarified(data.audience)?{label:'Confirm who the website should reach',view:'Content'}:null,
+   !clarified(data.offer)?{label:'Confirm the main product or service',view:'Content'}:null,
+   !clarified(data.contact)?{label:'Confirm where enquiries or requests should go',view:'Content'}:null,
    !sitemap.pages.every(p=>nonBlank(drafts[p.name]))?{label:'Draft the remaining pages',view:'Content'}:null,
    !data.selectedFeatures?.length?{label:'Confirm which features are in scope',view:'Scope'}:null,
    !data.savedAssets?.some(a=>a.reviewed)?{label:'Review media rights before using an asset',view:'Media'}:null,

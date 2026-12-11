@@ -64,7 +64,7 @@ export default function ContextualWriting({data,page,onApply,onProjectId}:{data:
  }
  return <details className="sheet ai-writing-panel" onToggle={e=>{if(e.currentTarget.open&&status==='idle')void checkCapability();}}>
   <summary><span className="ai-writing-title">AI writing <small>Groq · Review before applying</small></span></summary>
-  <p>Ask Groq for a draft of <strong>{page}</strong>, including a headline, sections, an action and search metadata. You decide whether to apply it.</p>
+  <div className="ai-task"><div><small>ACTIVE PAGE</small><h3>{page}</h3><p>Ask Groq for a draft of <strong>{page}</strong>, including a headline, sections, an action and search metadata. You decide whether to apply it.</p></div><div className="ai-task-steps"><span>01 · Review context</span><span>02 · Generate draft</span><span>03 · Apply or keep</span></div></div>
   {status==='checking'&&<p role="status">Checking AI writing availability…</p>}
   {status==='offline'&&<p role="status">The local gateway isn’t running or can’t be reached. Your local copy and preview still work.</p>}
   {status==='not-configured'&&<p role="status">Groq is not configured or writing has been disabled by the gateway. Your local copy and preview still work.</p>}
@@ -72,9 +72,9 @@ export default function ContextualWriting({data,page,onApply,onProjectId}:{data:
   {status==='ready'&&<>
    <details><summary>See the project details sent to Groq</summary><dl>{Object.entries(context.fields).map(([key,value])=><div key={key}><dt>{fieldNames[key]}</dt><dd>{String(value)}</dd></div>)}</dl><p>Other page drafts, saved assets and the dedicated contact field aren’t sent. Any private details typed into the fields shown above are included.</p></details>
    {!available&&<p>Enter a business idea or offer to use this feature.</p>}
-   <label className="check-line"><input type="checkbox" checked={consent} disabled={busy} aria-describedby={consentHint} onChange={e=>setConsent(e.target.checked)}/> Send the displayed project details to Groq for this page.</label>
-   <p className="muted" id={consentHint}>Uses your configured Groq allowance. Nothing is sent until you generate a draft.</p>
-   <button type="button" disabled={busy||!consent||!available} onClick={()=>void generate()}>{busy?'Generating draft…':'Generate with Groq'}</button>
+   <div className="ai-consent"><label className="check-line"><input type="checkbox" checked={consent} disabled={busy} aria-describedby={consentHint} onChange={e=>setConsent(e.target.checked)}/> Send the displayed project details to Groq for this page.</label>
+   <p className="muted" id={consentHint}>Uses your configured Groq allowance. Nothing is sent until you generate a draft.</p></div>
+   <button className="ai-generate" type="button" disabled={busy||!consent||!available} onClick={()=>void generate()}>{busy?'Generating draft…':'Generate with Groq'}</button>
   </>}
   {error&&<p role="alert" className="notice">{error}</p>}
   {notice&&<p role="status">{notice}</p>}
