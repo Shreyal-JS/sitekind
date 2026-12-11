@@ -25,7 +25,7 @@ test('adaptive first draft, scoped review and restore preserve edited copy throu
  await page.getByText('Saved projects',{exact:true}).click();
  page.once('dialog',d=>d.accept());
  await page.getByRole('button',{name:'Open Approved'}).click();
- await expect(page.getByText('Saved copy opened.')).toBeVisible();
+ await expect(page.getByText('Saved copy opened.')).toBeVisible();await expect(page.locator('.header-library')).not.toHaveAttribute('open','');
  await nav.getByRole('button',{name:/Handover/}).click();
  const pending=page.waitForEvent('download');
  await page.getByRole('button',{name:'Download handover ZIP'}).click();
