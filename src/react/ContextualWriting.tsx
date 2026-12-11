@@ -63,8 +63,8 @@ export default function ContextualWriting({data,page,onApply,onProjectId}:{data:
   }
  }
  return <details className="sheet ai-writing-panel" onToggle={e=>{if(e.currentTarget.open&&status==='idle')void checkCapability();}}>
-  <summary><span className="ai-writing-title">AI writing <small>Groq · Review before applying</small></span></summary>
-  <div className="ai-task"><div><small>ACTIVE PAGE</small><h3>{page}</h3><p>Ask Groq for a draft of <strong>{page}</strong>, including a headline, sections, an action and search metadata. You decide whether to apply it.</p></div><div className="ai-task-steps"><span>01 · Review context</span><span>02 · Generate draft</span><span>03 · Apply or keep</span></div></div>
+  <summary><span className="ai-writing-title">AI writing <small>Generate and review a draft for {page}</small></span></summary>
+  <div className="ai-task"><div><small>PAGE DRAFT</small><h3>{page}</h3><p>Ask Groq for a draft of <strong>{page}</strong>, including a headline, sections, an action and search metadata. You decide whether to apply it.</p></div><div className="ai-task-steps"><span>01 · Review context</span><span>02 · Generate draft</span><span>03 · Apply or keep</span></div></div>
   {status==='checking'&&<p role="status">Checking AI writing availability…</p>}
   {status==='offline'&&<p role="status">The local gateway isn’t running or can’t be reached. Your local copy and preview still work.</p>}
   {status==='not-configured'&&<p role="status">Groq is not configured or writing has been disabled by the gateway. Your local copy and preview still work.</p>}

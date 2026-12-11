@@ -18,6 +18,14 @@ export const entryExamples=[
  {label:'Independent café',description:'A cafe serving coffee and seasonal pastries with a menu and location information.'},
  {label:'Software product',description:'A SaaS product helping small businesses manage inventory and track orders.'},
  {label:'Animal rescue',description:'An animal rescue organization sharing adoption information and volunteer opportunities.'},
+ {label:'Wedding photographer',description:'A wedding photographer showcasing intimate weddings, a gallery, packages and booking enquiries.'},
+ {label:'Fitness coach',description:'An independent fitness coach offering personal training, online bookings and a blog for workout advice.'},
+ {label:'Handmade ceramics',description:'An online store selling handmade ceramic mugs and planters with checkout and a gallery.'},
+ {label:'Research laboratory',description:'A materials science research laboratory sharing research projects, publications and contact information.'},
+ {label:'Neighborhood repair shop',description:'I repair bicycles and want customers to request estimates and see common repair questions.'},
+ {label:'Community library',description:'A community library sharing reading resources, upcoming events and membership information.'},
+ {label:'Travel planner',description:'An independent travel planner showcasing custom itineraries, destination galleries and booking requests.'},
+ {label:'Home bakery',description:'I run a home bakery selling custom birthday cakes with a menu, pricing and WhatsApp enquiries.'},
 ];
 function visitorRoute(role){
  const key=clarified(role).toLowerCase();
