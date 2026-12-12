@@ -1,7 +1,7 @@
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
-import { normalizeAsset, normalizeCommons, searchURL } from '../src/adapters/assets.js';
+import { normalizeAsset, normalizeCommons, searchURL, commonsFileQuery } from '../src/adapters/assets.js';
 
-const KINDS=['image','audio','video'];
+const KINDS=['image','illustration','audio','video'];
 const FILTERS=['commercial','public','all'];
 const PUBLIC=new Set(['cc0','pdm']);
 const COMMERCIAL=new Set(['cc0','pdm','by','by-sa','unsplash','pexels']);
@@ -135,7 +135,7 @@ export function createMedia({env=process.env,fetcher=fetch,now=Date.now}={}){
   }
   if(provider==='Wikimedia Commons'){
    const u=new URL('https://commons.wikimedia.org/w/api.php');
-   u.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:query+' filetype:'+(kind==='image'?'bitmap':kind),gsrnamespace:'6',gsrlimit:String(PAGE_SIZE),gsroffset:String((page-1)*PAGE_SIZE),prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'400',format:'json'});
+   u.search=new URLSearchParams({action:'query',generator:'search',gsrsearch:commonsFileQuery(query,kind),gsrnamespace:'6',gsrlimit:String(PAGE_SIZE),gsroffset:String((page-1)*PAGE_SIZE),prop:'imageinfo',iiprop:'url|mime|extmetadata',iiurlwidth:'400',format:'json'});
    const r=await request(provider,u);
    if(r.error)throw mediaError(502,'Unexpected provider response');
    return {assets:Object.values(r.query?.pages||{}).sort((a,b)=>(a.index??0)-(b.index??0)).slice(0,PAGE_SIZE).map(a=>normalizeCommons(a,kind)),hasMore:!!r.continue};
@@ -158,7 +158,7 @@ export function createMedia({env=process.env,fetcher=fetch,now=Date.now}={}){
   const {kind,filter,page}=p;
   const providers=kind==='video'?['Wikimedia Commons']:['Openverse','Wikimedia Commons'];
   if(kind==='image'&&filter!=='public'&&env.UNSPLASH_ACCESS_KEY)providers.unshift('Unsplash');
-  if(kind!=='audio'&&filter!=='public'&&env.PEXELS_API_KEY)providers.push('Pexels');
+  if((kind==='image'||kind==='video')&&filter!=='public'&&env.PEXELS_API_KEY)providers.push('Pexels');
   const unavailable=[];let sawResponse=false,timedOut=0,lastEmpty=null;
   for(const provider of providers){
    try{

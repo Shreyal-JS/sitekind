@@ -44,3 +44,16 @@ test('transparent white logo marks are preserved and storage round-trips detecte
  saveProject(store,{stage:3,active:'Home',kit:{Home:'Brand copy'},data:{...project,description:'Honey supplier'}});
  assert.deepEqual(loadProject(store).data.logoColors,project.logoColors);
 });
+
+test('generated palette harmonies differ and maintain readable project roles without a logo',()=>{
+ const common={...project,paletteSeed:'#007f91',logoColors:[]};
+ const near=designPlan({...common,paletteHarmony:'Nearby shades'});
+ const three=designPlan({...common,paletteHarmony:'Three-color'});
+ assert.notEqual(near.themes.light.accent,three.themes.light.accent);
+ for(const theme of Object.values(three.themes)){
+  assert.ok(contrast(theme.text,theme.background)>=7);
+  assert.ok(contrast(theme.onPrimary,theme.primary)>=4.5);
+  assert.ok(contrast(theme.onAccent,theme.accent)>=4.5);
+ }
+ assert.deepEqual(designPlan({...common,paletteSeed:'invalid'}).themes,designPlan({...common,paletteSeed:''}).themes);
+});

@@ -2,6 +2,10 @@ import {lazy,StrictMode,Suspense,useEffect,useState} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App';
 import './theme.css';
+import './shell-palette.css';
+import {initTheme} from './themePreference';
+
+initTheme();
 
 const StudioAdmin=lazy(()=>import('./views/StudioAdmin'));
 const adminRoute=()=>window.location.hash==='#/admin';

@@ -2,8 +2,7 @@ import ProjectDetails from '../ProjectDetails';
 import ContextualWriting from '../ContextualWriting';
 import {contextualBody,contextualMetadata,storeContextualMetadata,removeContextualMetadata} from '../../engines/contextualCopy.js';
 import {useState} from 'react';
-import {planPage,contentReport,replaceDraft} from '../../engines/content.js';
-import {download} from '../engines';
+import {planPage,replaceDraft} from '../../engines/content.js';
 import type {ContentPlan} from '../types';
 import type {WorkspaceProps} from '../workspace';
 export default function Content(props:WorkspaceProps){
@@ -11,8 +10,7 @@ export default function Content(props:WorkspaceProps){
  const [preview,setPreview]=useState<string|null>(null),[previewPage,setPreviewPage]=useState('');
  const plan:ContentPlan=planPage(d,selectedPage),draft=project.kit[selectedPage]||'';
  const candidate=previewPage===selectedPage?preview:null,aiMetadata=!!contextualMetadata(d,selectedPage);
- const report=()=>contentReport(d,project.kit);
- return <><div className="content-sticky"><div className="content-toolbar"><h1>Content</h1><details className="content-exports"><summary>Export content</summary><div className="actions"><button onClick={()=>download('sitekind-content.md',Object.entries(project.kit).map(([k,v])=>'# '+k+'\n\n'+v).join('\n\n'))}>Export website copy</button><button className="quiet" onClick={()=>download('sitekind-content-plan.json',JSON.stringify(report(),null,2))}>Export content plan + metadata</button></div></details></div>
+ return <><div className="content-sticky"><div className="content-toolbar"><h1>Content</h1></div>
  <div className="page-tabs">{d.pages.map(p=><button key={p} aria-pressed={p===selectedPage} className={p===selectedPage?'selected':''} onClick={()=>{setPreview(null);changePage(p)}}>{p}</button>)}</div></div>
  <ContextualWriting key={'groq:'+selectedPage} data={d} page={selectedPage}
  onProjectId={id=>setProject(p=>({...p,data:{...p.data,contextualProjectId:id}}))}

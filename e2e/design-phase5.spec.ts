@@ -1,7 +1,6 @@
 import {test,expect} from '@playwright/test';
-import {readFile} from 'node:fs/promises';
 
-test('brand preview uses edited page copy, responsive themes, and exports accessible role tokens',async({page})=>{
+test('brand preview uses edited page copy, responsive themes, and shows accessible role tokens',async({page})=>{
  await page.goto('/');
  await page.getByLabel('What are you building?').fill('I repair boats and want to receive repair requests');
  await page.getByRole('button',{name:'Start planning'}).click();
@@ -21,12 +20,8 @@ test('brand preview uses edited page copy, responsive themes, and exports access
  expect(await preview.evaluate(el=>el.scrollWidth)).toBeLessThanOrEqual(await preview.evaluate(el=>el.clientWidth));
  await page.getByRole('combobox',{name:'Preview page',exact:true}).selectOption('About');
  await expect(page.getByRole('region',{name:'About visual preview'}).getByRole('heading',{name:'Workshop on the waterfront'})).toHaveCount(0);
- const download=page.waitForEvent('download');
- await page.getByRole('button',{name:'Export design brief'}).click();
- const saved=await download;
- const text=await readFile((await saved.path())!,'utf8');
- expect(text).toContain('"dark":');
- expect(text).toContain('"onPrimary":');
+ await expect(page.getByRole('button',{name:/Text on primary #[a-f0-9]{6}, copy colour/})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Export design brief'})).toHaveCount(0);
 });
 
 test('logo color extraction from a rendered synthetic image and wireframe contrast work through the UI',async({page})=>{
@@ -49,7 +44,7 @@ test('logo color extraction from a rendered synthetic image and wireframe contra
  await nav.getByRole('button',{name:/Structure/}).click();
  const wire=page.getByRole('region',{name:'Desktop wireframe'});
  const number=wire.locator('.preview-copy small').first();
- await expect(number).toHaveCSS('color','rgb(79, 101, 77)');
+ await expect(number).toHaveCSS('color','rgb(80, 77, 110)');
  await expect(number).toHaveCSS('font-size','11px');
 });
 

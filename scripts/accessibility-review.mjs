@@ -25,7 +25,7 @@ try{
   try{
    await page.goto(base);await page.getByLabel('What are you building?').waitFor();await inspect('start');
    await page.getByLabel('What are you building?').fill('A local portfolio');await page.getByRole('button',{name:'Start planning'}).click();
-   for(const name of ['Overview','Content','Design','Structure','Media','Scope','Handover','Studio','Research']){
+   for(const name of ['Overview','Content','Design','Structure','Media','Scope']){
     await page.getByRole('navigation',{name:'Workspace sections'}).getByRole('button',{name:new RegExp(name)}).click();await page.locator('main h1').waitFor();await inspect(name);
    }
    for(const [path,label] of [['/#/privacy','privacy'],['/#/terms','terms'],['/#/feedback','feedback'],['/#/showcase','showcase'],['/showcase/','static showcase'],['/#/showcase/monsoon-pantry','Monsoon Pantry'],['/#/showcase/datum-works','Datum Works'],['/#/showcase/overprint','Overprint'],['/#/showcase/vesper','Vesper Objects'],['/#/showcase/waymark','Waymark Atlas'],['/#/showcase/anscons','ANSCONS showcase']]){

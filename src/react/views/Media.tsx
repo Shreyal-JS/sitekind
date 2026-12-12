@@ -1,17 +1,15 @@
 import {planPage} from '../../engines/content.js';
 import type {ContentPlan} from '../types';
-import ProviderLab from '../ProviderLab';
 import {useEffect,useRef,useState} from 'react';
-import {assetQuery,mediaSearch,assetManifest,reportUnsplashUse,sectionAssetQuery} from '../../adapters/assets.js';
+import {assetQuery,mediaSearch,reportUnsplashUse,sectionAssetQuery,commonsFileQuery} from '../../adapters/assets.js';
 import {recommendedBlocks} from '../../engines/structure.js';
-import {engine,download} from '../engines';
-import {downloadGeneratedFile,saveGeneratedFile} from '../mediaFiles';
+import {engine} from '../engines';
 import {Field,Heading,Select} from '../components';
-import type {Asset,SavedAsset,GeneratedAsset} from '../types';
+import type {Asset,SavedAsset} from '../types';
 import type {WorkspaceProps} from '../workspace';
 
 const filterOptions={'Commercial-use candidates':'commercial','Public domain / CC0':'public','All licenses':'all'};
-const mediaOptions={Images:'image',Video:'video',Audio:'audio'} as const;
+const mediaOptions={Images:'image',Illustrations:'illustration',Video:'video',Audio:'audio'} as const;
 type Label=keyof typeof mediaOptions;
 type Filter=keyof typeof filterOptions;
 type SearchResult={assets:Asset[];provider?:string|null;unavailable?:string[];direct?:boolean;hasMore:boolean};
@@ -25,16 +23,13 @@ function Preview({asset}:{asset:Asset}){
 function Credit({asset}:{asset:Asset}){
  return <p>{asset.creatorUrl?<a href={asset.creatorUrl} target="_blank" rel="noreferrer">{asset.creator}</a>:asset.creator||'Creator not supplied'} · {asset.provider==='Unsplash'?<a href={asset.sourceUrl} target="_blank" rel="noreferrer">Unsplash ↗</a>:asset.provider}</p>;
 }
-function GeneratedImage({asset,onFailure}:{asset:GeneratedAsset;onFailure:(message:string)=>void}){
- return <button className="quiet" onClick={()=>void downloadGeneratedFile(asset.id,asset.mime).catch(e=>onFailure(e instanceof Error?e.message:'Unable to download image.'))}>Download generated file</button>;
-}
 export default function Media({d,update,copy,selectedPage,project,setProject}:WorkspaceProps){
  const [query,setQuery]=useState(assetQuery(d)),[label,setLabel]=useState<Label>('Images'),[filter,setFilter]=useState<Filter>('Commercial-use candidates');
  const [results,setResults]=useState<SearchResult|null>(null),[status,setStatus]=useState(''),[busy,setBusy]=useState(false);
  const [page,setPage]=useState(1),[saveId,setSaveId]=useState(''),[assetStatus,setAssetStatus]=useState('');
  const [placementPage,setPlacementPage]=useState(selectedPage),[placementSection,setPlacementSection]=useState('');
  const request=useRef<AbortController|null>(null),last=useRef(''),selectionIds=useRef(new Map<string,string>()),mounted=useRef(false);
- const saved=d.savedAssets||[],generated=d.generatedAssets||[];
+ const saved=d.savedAssets||[];
  const kind=mediaOptions[label];
  const pageFor=d.pages.includes(placementPage)?placementPage:d.pages[0]||'Home';
  const sections=(forPage:string)=>[...new Set<string>((d.wireEdits?.[forPage]||recommendedBlocks(d,forPage)||[]).map(row=>String(row[0])).filter(Boolean))];
@@ -76,15 +71,7 @@ export default function Media({d,update,copy,selectedPage,project,setProject}:Wo
   finally{setSaveId('');}
  };
  const editAsset=(id:string,change:Partial<SavedAsset>)=>update('savedAssets',saved.map(a=>a.id===id?{...a,...change}:a));
- const saveGenerated=async(url:string)=>{
-  if(generated.length>=12)throw Error('Generated image library limit reached (12 per project).');
-  const file=await saveGeneratedFile(url);
-  if(!mounted.current)return;
-  setProject(prev=>prev.data.description===project.data.description?{...prev,data:{...prev.data,generatedAssets:[...(prev.data.generatedAssets||[]),{...file,title:'Generated concept for '+pageFor,page:pageFor,section:activeSection,createdAt:new Date().toISOString()}]}}:prev);
-  setAssetStatus('Generated image saved locally for '+pageFor+'.');
- };
- const editGenerated=(id:string,change:Partial<GeneratedAsset>)=>update('generatedAssets',generated.map(a=>a.id===id?{...a,...change}:a));
- const applySuggestion=()=>{setLabel('Images');setQuery(sectionAssetQuery(d,pageFor,activeSection));};
+ const applySuggestion=()=>{if(kind==='audio'||kind==='video')setLabel('Images');setQuery(sectionAssetQuery(d,pageFor,activeSection));};
  return <><Heading eyebrow="05 / ASSETS" title="Find the right material.">Find media for a page or section and save the sources with your plan.</Heading><details className="sheet"><summary>Media direction and content topics</summary>{d.pages.map(p=>{const plan:ContentPlan=planPage(d,p);return <div key={p}><h3>{p}</h3><p>{plan.media}</p>{plan.topics.map(t=><p key={t}>{t}</p>)}</div>})}</details>
  <div className="sheet asset-search">
   <div className="field-grid">
@@ -96,7 +83,7 @@ export default function Media({d,update,copy,selectedPage,project,setProject}:Wo
   <Field label="Asset search terms" value={query} onChange={setQuery} placeholder="e.g. rice harvest, architectural detail"/>
   <p className="muted">Sitekind chooses an available source automatically. Search terms go to the selected service; previews load from that service. Check the original license and third-party rights before publishing.</p>
   <div className="actions"><button disabled={busy||!query.trim()} onClick={()=>void search()}>Search assets</button><button className="quiet" onClick={applySuggestion}>Suggest search for this section</button></div>
-  {busy&&<p role="status">Searching stock media…</p>}{status&&<div className="notice"><p role="alert">{status}</p><a href={'https://commons.wikimedia.org/wiki/Special:Search?'+new URLSearchParams({search:query+' filetype:'+(kind==='image'?'bitmap':kind)})} target="_blank" rel="noreferrer">Open Wikimedia Commons search ↗</a></div>}
+  {busy&&<p role="status">Searching stock media…</p>}{status&&<div className="notice"><p role="alert">{status}</p><a href={'https://commons.wikimedia.org/wiki/Special:Search?'+new URLSearchParams({search:commonsFileQuery(query,kind)})} target="_blank" rel="noreferrer">Open Wikimedia Commons search ↗</a></div>}
   {results&&same&&<p role="status">{results.direct?'Using Wikimedia Commons directly; the gateway isn’t available. ':results.unavailable?.length?'Switched sources because a provider was unavailable. ':''}{results.assets.length?results.assets.length+' results from '+results.provider+'.':'No suitable assets on this page. Try a shorter search or a different license filter.'}</p>}
  </div>
  {results&&!same&&<p className="muted">Search again to apply the changed terms or filters.</p>}
@@ -109,10 +96,6 @@ export default function Media({d,update,copy,selectedPage,project,setProject}:Wo
  <Field label={a.kind==='image'?'Alt text / image purpose':a.kind==='video'?'Video purpose / captions note':'Audio purpose / transcript note'} value={a.alt} onChange={v=>editAsset(a.id,{alt:v})}/>
  <label className="check-line"><input type="checkbox" checked={a.reviewed} onChange={e=>editAsset(a.id,{reviewed:e.target.checked})}/> I reviewed the original source and usage terms</label>
  <div className="actions"><button className="quiet" onClick={()=>copy(a.attribution||[a.title,a.creator,a.sourceUrl,a.licenseUrl].filter(Boolean).join(' · '))}>Copy attribution</button><button className="quiet" onClick={()=>update('savedAssets',saved.filter(s=>s.id!==a.id))}>Remove asset</button></div></article>)}
- <button onClick={()=>download('sitekind-assets.json',JSON.stringify(assetManifest(d),null,2))}>Export asset manifest</button></section>
- <ProviderLab kind="image" initial={sectionAssetQuery(d,pageFor,activeSection)||assetQuery(d)} onSaveImage={saveGenerated}/>
- {generated.length>0&&<section className="sheet"><h2>Generated images ({generated.length})</h2><p className="muted">Files live in this browser. Download them separately before moving to another device or clearing browser data. Review each image and its provider’s usage terms before publication.</p>
- {generated.map(a=><article className="saved-asset" key={a.id}><h3>{a.title}</h3><div className="field-grid"><Select label="Generated image page" value={a.page} options={[...new Set([...d.pages,a.page])]} onChange={v=>editGenerated(a.id,{page:v,section:''})}/><Select label="Generated image section" value={a.section||'Any section'} options={[...new Set(['Any section',...sections(a.page),...(a.section?[a.section]:[])])]} onChange={v=>editGenerated(a.id,{section:v==='Any section'?'':v})}/></div>
- <div className="actions"><GeneratedImage asset={a} onFailure={setAssetStatus}/><button className="quiet" onClick={()=>update('generatedAssets',generated.filter(s=>s.id!==a.id))}>Remove generated reference</button></div></article>)}</section>}
+ </section>
  <details className="sheet"><summary>Other media providers and reference links</summary><p>Additional GIF and animation searches remain external links.</p><div className="summary-grid">{engine.media(d).filter(([,name])=>!String(name).includes('Pexels')).map(([type,name,url])=><a className="summary-tile" key={type+name} href={url} target="_blank" rel="noreferrer"><small>{type}</small><strong>{name}</strong><span>Search externally ↗</span></a>)}</div></details></>;
 }

@@ -1,7 +1,7 @@
 name: Sitekind quality gate
 on:
   push:
-    branches: [refactor/phase-1, development/phase-2, development/phase-3, development/phase-4, development/phase-5]
+    branches: [refactor/phase-1, development/phase-2, development/phase-3, development/phase-4, development/phase-5, development/phase-5-simplified]
   pull_request:
     branches: [main]
   workflow_dispatch:

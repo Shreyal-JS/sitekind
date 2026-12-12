@@ -63,3 +63,24 @@ export function typePair(style) {
  const [heading,headingStack,body,bodyStack]=map[style]||['System sans-serif',system,'System sans-serif',system];
  return {heading,headingStack,body,bodyStack};
 }
+
+export const paletteHarmonies = ['Nearby shades','Complementary','Three-color'];
+const hue = (value) => {
+ const [r,g,b]=rgb(value).map(v=>v/255),max=Math.max(r,g,b),min=Math.min(r,g,b),delta=max-min,l=(max+min)/2;
+ if(!delta)return [0,0,l];
+ const h=max===r?(g-b)/delta:max===g?(b-r)/delta+2:(r-g)/delta+4;
+ return [((h*60)%360+360)%360,delta/(1-Math.abs(2*l-1)),l];
+};
+const fromHsl = (h,s,l) => {
+ h=(h+360)%360;
+ const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs(h/60%2-1)),m=l-c/2;
+ return hex((h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x]).map(v=>(v+m)*255));
+};
+export function projectPaletteColors(value, harmony='Nearby shades') {
+ const seed=color(value,'');
+ if(!seed)return [];
+ const [h,s]=hue(seed);
+ const saturation=Math.max(.30,Math.min(.82,s));
+ const rotations=harmony==='Complementary'?[180,155,205]:harmony==='Three-color'?[120,240,42]:[34,-24,59];
+ return [seed,fromHsl(h+rotations[0],saturation,.47),fromHsl(h+rotations[1],saturation*.8,.56),fromHsl(h+rotations[2],saturation*.75,.40)];
+}

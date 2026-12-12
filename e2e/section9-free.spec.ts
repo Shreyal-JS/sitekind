@@ -1,7 +1,5 @@
 import {test,expect} from '@playwright/test';
-import {readFile} from 'node:fs/promises';
-import {unzipSync,strFromU8} from 'fflate';
-test('adaptive first draft, scoped review and restore preserve edited copy through ZIP',async({page})=>{
+test('adaptive first draft and local restore preserve edited copy',async({page})=>{
  await page.goto('/');
  await page.getByLabel('What are you building?').fill('I repair boats and want customers to send repair requests');
  await page.getByRole('button',{name:'Start planning'}).click();
@@ -11,10 +9,6 @@ test('adaptive first draft, scoped review and restore preserve edited copy throu
  await expect(page.getByLabel('Page draft')).toHaveValue(/Request a repair estimate/);
  await page.getByLabel('Page draft').fill('Owner supplied draft. Book now');
  const nav=page.getByRole('navigation',{name:'Workspace sections'});
- await nav.getByRole('button',{name:/Research/}).click();
- await page.getByText(/Check brand, content and readiness/).click();
- await page.getByLabel('Check category').selectOption('Design');
- await expect(page.getByText('Local plan checks only',{exact:false})).toBeVisible();
  await page.getByText('Saved projects',{exact:true}).click();
  await page.getByLabel('Version or copy name').fill('Approved');
  await page.getByRole('button',{name:'Save version'}).click();
@@ -26,11 +20,6 @@ test('adaptive first draft, scoped review and restore preserve edited copy throu
  page.once('dialog',d=>d.accept());
  await page.getByRole('button',{name:'Open Approved'}).click();
  await expect(page.getByText('Saved copy opened.')).toBeVisible();await expect(page.locator('.header-library')).not.toHaveAttribute('open','');
- await nav.getByRole('button',{name:/Handover/}).click();
- const pending=page.waitForEvent('download');
- await page.getByRole('button',{name:'Download handover ZIP'}).click();
- const file=await pending;
- const entries=unzipSync(await readFile((await file.path())!));
- expect(strFromU8(entries['PAGE-CONTENT.md'])).toContain('Owner supplied draft.');
- expect(entries['BRIEF-REVIEW.json']).toBeTruthy();
+ await nav.getByRole('button',{name:/Content/}).click();
+ await expect(page.getByLabel('Page draft')).toHaveValue('Owner supplied draft. Book now');
 });

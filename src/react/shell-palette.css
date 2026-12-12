@@ -1,0 +1,38 @@
+/* Sitekind workspace palette; project mockups have their own independent tokens. */
+:root{
+ --shell-canvas:#f5f4fc;--shell-paper:#ffffff;--shell-soft:#eeedf9;--shell-active:#dfdcff;
+ --shell-ink:#20203b;--shell-muted:#504d6e;--shell-accent:#4d3dc1;--shell-hover:#382898;
+ --shell-on-accent:#ffffff;--shell-line:#8581a4;--shell-subtle:#d1cee5;--shell-focus:#4d3dc1;--shell-emphasis:#ac4936;
+ --shell-dot:#a19acb;--shell-shape-a:#c6bdfa;--shell-shape-b:#ffc5b5;--shell-shape-c:#a7a3e5;
+ --shell-warning:#fdf1d4;--shell-warning-text:#664200;
+ color-scheme:light;
+ --ink:var(--shell-ink);--muted:var(--shell-muted);--accent:var(--shell-accent);--paper:var(--shell-paper);--line:var(--shell-subtle);
+ background-color:var(--shell-canvas);
+}
+:root[data-site-theme=dark] {
+ --shell-canvas:#17182a;--shell-paper:#22243b;--shell-soft:#2c2e49;--shell-active:#393361;
+ --shell-ink:#f5f2ff;--shell-muted:#c9c4df;--shell-accent:#b9adff;--shell-hover:#cfc5ff;
+ --shell-on-accent:#231c53;--shell-line:#9089b8;--shell-subtle:#514c72;--shell-focus:#cfbaff;--shell-emphasis:#ffb5a2;
+ --shell-dot:#8077ae;--shell-shape-a:#393267;--shell-shape-b:#673b53;--shell-shape-c:#46417d;
+ --shell-warning:#493616;--shell-warning-text:#ffe0a3;
+ color-scheme:dark;
+}
+.sitekind-shell{--ink:var(--shell-ink);--muted:var(--shell-muted);--line:var(--shell-subtle);--paper:var(--shell-paper);--accent:var(--shell-accent);--flat-bg:var(--shell-paper);background-color:var(--shell-canvas);color:var(--ink)}
+.sitekind-shell .brand,.sitekind-shell .entry h1 em{color:var(--shell-accent)}
+.sitekind-shell .brand>span{color:var(--shell-emphasis)}
+.sitekind-shell .ambient-field,.sitekind-shell .topbar{background-color:var(--shell-canvas)}
+.sitekind-shell .masthead-art,.sitekind-shell .blueprint-seal{color:var(--shell-accent)}
+.sitekind-shell .header-showcase:hover{color:var(--shell-accent)}
+:root :focus-visible,.sitekind-shell :is(button,a,summary,input,select,textarea):focus-visible{outline-color:var(--shell-focus)}
+:root .sitekind-shell :is(.live-site,.bp-site) button:focus-visible{outline-color:currentColor}
+.sitekind-shell button.appearance-toggle{display:inline-flex;align-items:center;gap:6px;padding-inline:8px;white-space:nowrap}
+.appearance-toggle-icon{display:inline-flex;width:17px;height:17px;color:var(--shell-accent)}
+.appearance-toggle-icon svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.palette-generator{border:1px solid var(--shell-subtle);border-radius:8px;background:var(--shell-paper);padding:16px}
+.palette-generator legend{font-weight:700;padding-inline:4px}.palette-generator p{margin:5px 0;font-size:13px;color:var(--shell-muted)}
+.palette-generator input[type=color]{min-height:44px;padding:4px;max-width:7rem}
+@media(prefers-reduced-motion:no-preference){
+ :root[data-theme-animating=true],:root[data-theme-animating=true] :is(.sitekind-shell,.topbar,.ambient-field,.sheet,.idea-form,.content-sticky,.journey-progress span,.field input,.field textarea,.field select,.draft,.nav-item,.quiet){transition:color .18s ease, background-color .18s ease, border-color .18s ease}
+}
+.appearance-toggle:hover:not(:disabled),.appearance-toggle:active:not(:disabled){transform:none}
+@media(prefers-reduced-motion:reduce){.appearance-toggle{transition:none!important}}

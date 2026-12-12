@@ -29,9 +29,9 @@ export const entryExamples=[
 ];
 function visitorRoute(role){
  const key=clarified(role).toLowerCase();
- if(/design|front.end|full.stack|developer|engineer|technical|freelanc/.test(key))return {label:'For builders',steps:[['Design','Preview the design'],['Structure','Review the pages and wireframes'],['Handover','Export the build brief']]};
- if(/ai|non.technical|student/.test(key))return {label:'For AI-assisted builds',steps:[['Design','Preview the design'],['Handover','Prepare an AI handover'],['Scope','Check scope and cost']]};
- return {label:'For business owners',steps:[['Design','Preview the design'],['Scope','Check scope and cost'],['Handover','Choose how to build']]};
+ if(/design|front.end|full.stack|developer|engineer|technical|freelanc/.test(key))return {label:'For builders',steps:[['Design','Preview the design'],['Structure','Review the pages and wireframes'],['Media','Find and review media']]};
+ if(/first.time|building with ai|non.technical|student/.test(key))return {label:'For first-time planners',steps:[['Design','Preview the design'],['Structure','Review the pages and wireframes'],['Scope','Check scope and cost']]};
+ return {label:'For business owners',steps:[['Design','Preview the design'],['Scope','Check scope and cost'],['Media','Find and review media']]};
 }
 export function createBlueprint(data,drafts){
  const design=designPlan(data);

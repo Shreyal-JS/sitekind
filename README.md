@@ -1,9 +1,9 @@
 # Sitekind
 
-Sitekind is a local-first planning workspace for website copy, layout, features
-and AI handover. It does not publish or generate a finished website.
+Sitekind is a local-first workspace for website copy, design, page structure,
+stock media and scope planning. It does not build or publish a finished website.
 
-## Run the Section 9 review build
+## Run the current Phase 5 review build
 
 Use Node.js 22.13+ and run:
 
@@ -12,13 +12,23 @@ npm ci
 npm run dev
 ```
 
-To review the built app, run `npm run build` and `npm run preview`.
-The optional SQLite Studio, private owner dashboard, email and website research
-configuration are documented in [the Phase 3 setup guide](docs/section-9-phase-3.md).
-They start disabled without configuration. The release is not deployed.
-For remaining Phase 4 review, see [release review checklist](docs/section-9-release-review.md). Privacy, terms and feedback are available from the workspace footer; indexing is disabled on this review build.
+For the built app, run `npm run build` and `npm run preview`. No deployment
+has been made. Privacy, terms and optional feedback are available in the footer.
+This review build is marked noindex.
+
+- **Design:** generate project palettes or extract colors from a logo on-device.
+  The site's light/dark toggle is separate from your project's palette.
+- **Media:** choose Illustrations just after Images. The search uses licensed
+  external catalogues; review the license and attribution before publishing.
+- **Planning:** the blueprint, local saved projects, drafts, scope estimates and
+  wireframes remain. The AI build handover, planning file exports, public hiring
+  and enquiries, and Research workspace are retired.
+- The optional Groq page-writing tool is separate from the retired build handover.
+  The gateway still supports it and retains authorized access to existing
+  private Studio records. No previously saved project or enquiry is deleted.
 
 ## Historical notes
+
 
 The sections below describe earlier prototypes and decisions. Ignore older
 launch commands and integration status when reviewing the current build.

@@ -110,3 +110,22 @@ test('gateway routes expose responses and validate explicit Unsplash selection v
  assert.equal(sent.status,200);
  assert.deepEqual(await sent.json(),{ok:true});
 });
+test('illustrations use key-free provider-specific filters and save as images',async()=>{
+ const calls=[];
+ const media=createMedia({env:{UNSPLASH_ACCESS_KEY:'not-used',PEXELS_API_KEY:'not-used'},fetcher:async input=>{
+  const u=new URL(input);calls.push(u.host);
+  if(u.host==='api.openverse.org'){
+   assert.equal(u.pathname,'/v1/images/');
+   assert.equal(u.searchParams.get('category'),'illustration');
+   return reply({results:[{id:'photo',category:'photograph',url:'https://example.org/p.jpg',foreign_landing_url:'https://example.org/p',license:'cc0',license_url:'https://creativecommons.org/publicdomain/zero/1.0/'}]});
+  }
+  assert.equal(u.host,'commons.wikimedia.org');
+  assert.equal(u.searchParams.get('gsrsearch'),'honeycomb filetype:drawing');
+  return reply({query:{pages:{'1':common,'2':{...common,pageid:2,title:'File:Honeycomb.svg',imageinfo:[{...common.imageinfo[0],mime:'image/svg+xml',url:'https://upload.wikimedia.org/honeycomb.svg',extmetadata:{...common.imageinfo[0].extmetadata,LicenseUrl:{value:'http://creativecommons.org/licenses/by-sa/4.0/'}}}]}}}});
+ }});
+ const r=await media.search({kind:'illustration',query:'honeycomb',filter:'commercial',page:1});
+ assert.deepEqual(calls,['api.openverse.org','commons.wikimedia.org']);
+ assert.equal(r.assets.length,1);
+ assert.deepEqual([r.assets[0].kind,r.assets[0].title,r.assets[0].creator,r.assets[0].license],['image','Honeycomb.svg','Example maker','by-sa']);
+ assert.equal(r.assets[0].licenseUrl,'https://creativecommons.org/licenses/by-sa/4.0/');
+});

@@ -1,6 +1,5 @@
 import {useMemo} from 'react';
-import {createBlueprint,blueprintMarkdown} from '../engines/blueprint.js';
-import {download} from './engines';
+import {createBlueprint} from '../engines/blueprint.js';
 import type {WorkspaceProps} from './workspace';
 import type {View} from './types';
 import './blueprint.css';
@@ -12,8 +11,7 @@ export default function BlueprintSummary({d,project,setView}:{d:WorkspaceProps['
   <div className="blueprint-facts"><div><small>Purpose</small><strong>{b.goal}</strong></div><div><small>Pages planned</small><strong>{b.pages.length}</strong></div><div><small>Features in scope</small><strong>{b.features.feasibility.selected.length}</strong></div><div><small>Design direction</small><strong>{b.design.style}</strong><div className="blueprint-colours" aria-label="Current design palette">{b.design.palette.map((c:string,i:number)=><span key={i} style={{background:c}} title={c}/>)}</div></div></div>
   <div className="bp-main">
    <section aria-labelledby="bp-pages"><h3 id="bp-pages">Website structure</h3><ul>{b.pages.slice(0,5).map(p=><li key={p.name}><strong>{p.name}</strong><code>{p.path}</code></li>)}</ul>{b.pages.length>5&&<button className="quiet" onClick={()=>setView('Structure')}>View all {b.pages.length} pages</button>}</section>
-   <section aria-labelledby="bp-route"><h3 id="bp-route">{b.route.label}</h3><p>Review the proposed design and prepare the handover when you’re ready.</p><button className="quiet" onClick={()=>setView('Content')}>Edit content and project details</button><ol>{b.route.steps.map(([view,label])=><li key={view}>{view==='Design'?<a className="bp-preview-link" href="#/design/preview">{label}</a>:<button className="quiet" onClick={()=>setView(view as View)}>{label}</button>}</li>)}</ol></section>
+   <section aria-labelledby="bp-route"><h3 id="bp-route">{b.route.label}</h3><p>Preview the proposed design or keep refining the plan.</p><button className="quiet" onClick={()=>setView('Content')}>Edit content and project details</button><ol>{b.route.steps.map(([view,label])=><li key={view}>{view==='Design'?<a className="bp-preview-link" href="#/design/preview">{label}</a>:<button className="quiet" onClick={()=>setView(view as View)}>{label}</button>}</li>)}</ol></section>
   </div>
-  <section className="bp-actions" aria-labelledby="bp-build"><h3 id="bp-build">Take your blueprint further</h3><div className="actions"><button onClick={()=>download('sitekind-blueprint.md',blueprintMarkdown(b))}>Download planning brief</button><button className="quiet" onClick={()=>setView('Handover')}>Prepare AI handover</button></div></section>
  </section>;
 }

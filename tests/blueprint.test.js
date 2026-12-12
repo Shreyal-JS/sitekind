@@ -23,7 +23,8 @@ test('blueprint uses the exact edited content, preserves real routes, and export
 test('role choices stay optional and different roles produce different next steps',()=>{
  const base=defaults().data;
  const owner=createBlueprint({...base,visitorRole:'Business owner'},{});
- const creator=createBlueprint({...base,visitorRole:'Building with AI'},{});
+ const creator=createBlueprint({...base,visitorRole:'First-time website planner'},{});
  assert.notDeepEqual(owner.route.steps,creator.route.steps);
- assert.ok(creator.route.steps.some(s=>s.includes('Prepare an AI handover')));
+ assert.ok(creator.route.steps.some(s=>s.includes('Structure')));
+ for(const route of [owner.route,creator.route])assert.ok(route.steps.every(([view])=>['Overview','Content','Design','Structure','Media','Scope'].includes(view)));
 });
